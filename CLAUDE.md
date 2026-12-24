@@ -1,267 +1,120 @@
-# CLAUDE.md — Home Assistant Desktop
+# CLAUDE.md
 
-Project context and conventions for Claude Code. Read this before touching any file.
-
----
+Instructions for AI assistants and contributors working in this repository.
 
 ## What this project is
 
-An Electron desktop client for Home Assistant. It wraps the HA web UI in a native shell and adds OS-level features: hardware sensors reported to HA, Smart Connect URL failover, multi-server profiles, deep linking, PiP, biometric lock, media keys, custom CSS injection, startup scripts, and more.
+**Home Assistant Desktop 2.0** — a native desktop client for Home Assistant, written in **Rust + Tauri v2**. The old Electron implementation (Node.js main process, Chromium renderer, React-less HTML pages, `inject.js`) was removed in 2.0 and must not be brought back. If an old doc, snippet or memory mentions `src/main`, `src/renderer`, `package.json` scripts or `electron-store`, it is outdated.
 
-**Current version:** 1.0.30  
-**GitHub:** https://github.com/nexos20lv/Home-Assistant-Desktop  
-**License:** MIT  
-**Author:** NeXoS_20
+- Repository: `nexos20lv/Home-Assistant-Desktop`
+- Version: `2.0.0` (`Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` must stay in sync)
+- License: MIT
+- User-facing docs are in English (`README.md`, `USER_GUIDE.md`, `docs/`); the app itself is translated into 8 languages.
 
----
-
-## CI / release rules — READ FIRST
-
-Every push to `main` that touches `src/**`, `package.json`, `package-lock.json`, or `.github/workflows/**` **automatically builds and publishes a new release** on all three platforms (Windows, macOS, Linux) via GitHub Actions.
-
-Version is `1.0.<github.run_number>` — it increments on every triggered run.
-
-**Rules:**
-- Always add `[skip ci]` to commit messages for docs-only changes (`docs/`, `README.md`, `USER_GUIDE.md`, `CLAUDE.md`)
-- Never push trivial changes to `src/` just to test — they create real releases
-- Batch related code changes into a single commit/push when possible
-- The CI commit-bump itself uses `[skip ci]` to avoid infinite loops
-
----
-
-## Repository structure
+## Repository layout
 
 ```
-src/
-  main/
-    main.js           ← Electron main process (~1600 lines). ALL app logic lives here.
-    preload.js        ← contextBridge for shell.html (IPC to main)
-    preload-prefs.js  ← contextBridge for preferences.html (IPC to main)
-  renderer/
-    shell.html        ← Custom title bar (always shown above the HA BrowserView)
-    shell.css         ← Title bar styles
-    index.html        ← 3-step setup wizard
-    renderer.js       ← Setup wizard logic
-    styles.css        ← Setup wizard styles
-    preferences.html  ← All settings UI (5 tabs: General/Sensors/Advanced/Servers/Translations)
-    inject.js         ← Exists as a file but is NOT loaded/injected anywhere in main.js currently
-    inject.css        ← Injected styles (also unused currently)
-  locales/
-    translations.json ← All UI strings for 8 languages (en/fr/es/de/it/pt/nl/he)
-    i18n.js           ← Translation loader used in renderer contexts
-  assets/
-    logo.png / logo.ico / logo.svg
-docs/                 ← Wiki pages (docs-only, no CI trigger)
-.github/workflows/
-  release.yml         ← Build & release pipeline
+Cargo.toml                 workspace: crates/ha-core + src-tauri
+crates/ha-core/            all business logic, no GUI dependencies, unit-tested
+  src/config.rs            Settings, ServerProfile, WindowState, normalisation, legacy import, load/save
+  src/urls.rs              URL normalisation, allowed external links, startup URL, deep-link parsing
+  src/smart_connect.rs     pure decision table + anti-flap state machine (120 s cooldown)
+  src/ha.rs                REST client (connection test, POST /api/states/<entity>, service calls)
+  src/ws.rs                WebSocket client (auth, ping/pong, reconnect)
+  src/sensors.rs           sensor payloads, entity ids, interval rules (idle, Power Saver)
+  src/platform.rs          CPU/RAM/uptime, idle time, battery, active app, mic/camera, DND
+  src/queue.rs             offline delivery queue with backoff
+  src/scripts.rs           startup-script parsing and Safe Mode checks
+  src/secrets.rs           keychain token storage + token.dat fallback
+  src/logs.rs              in-memory ring buffer (300 entries) and export text
+  src/paths.rs             config folder layout (shared with the Electron version)
+src-tauri/                 Tauri shell: binary `home-assistant-desktop`
+  src/lib.rs               plugin setup, tray, shortcuts, deep links, startup scripts, reset, run
+  src/main.rs              thin entry point
+  src/state.rs             AppState, NetStatus, shared handles
+  src/tasks.rs             background loops: Smart Connect, WebSocket, sensors, queue
+  src/commands.rs          18 IPC commands (get_bootstrap, save_settings, check_now, ...)
+  src/windows.rs           main / setup / preferences / PiP windows, navigation guard, title
+  src/tray.rs              tray icon, menu and events
+  src/update.rs            updater plugin: startup/manual check, prompt, install, restart
+  src/themes.rs            built-in CSS presets (embedded) + custom files from the themes folder
+  tauri.conf.json          frontendDist ../ui, withGlobalTauri, identifier com.nexos20.hadesktop
+  capabilities/default.json  permissions for the setup and preferences windows
+  icons/                   generated from ui/assets/logo.svg (do not edit by hand)
+ui/                        vanilla HTML + CSS + ES modules, NO bundler, NO npm dependencies
+  index.html + js/setup.js           setup wizard window
+  preferences.html + js/preferences.js  preferences window
+  css/tokens.css           design tokens (light + dark). Use variables, never raw colours
+  css/base.css             shared components (buttons, inputs, switch, segmented, badges, toasts)
+  css/setup.css, css/preferences.css
+  js/{api,i18n,ui,icons,mock}.js     bridge, translations, DOM helpers, inline SVG icons, browser mock
+  locales/translations.json         flat dot-keys for en, fr, es, de, it, pt, nl, he
+themes/*.css               built-in dashboard presets, embedded with include_str! by themes.rs
+docs/, USER_GUIDE.md       user and developer documentation
+.github/workflows/release.yml     CI: tests + Tauri bundles on Windows, macOS and Ubuntu
 ```
 
----
+## Commands
 
-## Architecture
-
-### Process model
-
-```
-Main Process (main.js)
-  ├── BrowserWindow: shell.html  ←→  preload.js
-  │     └── BrowserView: Home Assistant  (partition: persist:homeassistant)
-  └── BrowserWindow: preferences.html  ←→  preload-prefs.js  (modal-less)
+```bash
+cargo test -p ha-core          # 50 unit tests, the main safety net
+cargo check -p ha-desktop      # fast type check of the Tauri shell
+cargo run -p ha-desktop        # run the app (needs the frontend in ui/, no build step)
+cargo build --release -p ha-desktop   # target/release/home-assistant-desktop
+npx @tauri-apps/cli@2 build    # installers/bundles for the current OS
+npx @tauri-apps/cli@2 icon ui/assets/logo.svg -o src-tauri/icons   # regenerate icons
 ```
 
-- `contextIsolation: true`, `nodeIntegration: false` everywhere
-- The HA BrowserView has **no preload** — maximum isolation
-- All IPC is typed via `contextBridge.exposeInMainWorld`
-- `inject.js` and `inject.css` are **not currently injected** into the BrowserView — the files exist but main.js has no code that loads them
+There is no `npm install`, no Vite, no TypeScript and no JS test runner. Do not add a frontend toolchain.
 
-### Key state (module-level in main.js)
+## Architecture rules
 
-```js
-store             // electron-store — all persistent settings
-haWsManager       // { ws, reconnectTimer, isConnected } — HA WebSocket connection
-smartConnectState // { healthIntervalMs: 300000, cooldownMs: 120000, ... }
-sensorDeliveryState // queue + retry for failed sensor POSTs
-sensorGeneration  // incremented on every startSensorReporting() call — guards against duplicate loops
-appLogBuffer      // last 300 log entries (shown in Preferences → Advanced)
-mainWindow        // BrowserWindow ref
-view              // BrowserView ref (the HA dashboard)
-tray              // Tray ref
-```
+1. **Logic belongs in `crates/ha-core`.** If a rule can be tested without a window (URL handling, switching decisions, payload shapes, interval maths, parsing), put it in `ha-core` with unit tests and keep the Tauri layer thin.
+2. **`ha-core` must not depend on Tauri or GTK.** Platform-specific code uses `#[cfg(windows)]`, `#[cfg(target_os = "macos")]`, `#[cfg(unix)]` inside `platform.rs`.
+3. **Rust settings are `snake_case`, the JSON/TS boundary is `camelCase`** (`#[serde(rename_all = "camelCase")]`). The frontend sends and receives camelCase only.
+4. **The frontend is plain ES modules.** `window.__TAURI__.core.invoke` through `ui/js/api.js`; one HTML file per window; no inline scripts (CSP is currently `null` in `tauri.conf.json`, do not make it stricter without testing the dashboard URL load).
+5. **Secrets never cross to the UI.** Commands return `tokenSet` and `tokenHint` (last 4 characters), never the token. The token lives in the OS keychain, with `token.dat` in the config folder only as a fallback.
+6. **Config folder compatibility is intentional**: `dirs::config_dir()/home-assistant-desktop`, `settings.json` now, `config.json` from Electron is read once for migration. Do not rename the folder.
+7. **Dashboard window loads the Home Assistant URL directly** (`WebviewUrl::External`). The Preferences, Setup and PiP windows load local pages. Never inject UI chrome into the Home Assistant dashboard; custom CSS only is injected on load and on save.
+8. **Background work runs in four loops** (`tasks.rs`): Smart Connect every 300 s, WebSocket session with reconnect, sensor reporting, queue flush every 10 s. They wake early when `AppState::bump_revision()` is called after a settings change. Keep it that way instead of spawning new tasks per action.
+9. **Smart Connect semantics are covered by tests** (`smart_connect.rs`): ok = HTTP 200..499, local preferred, `useRemote` forces remote, first switch immediate, Local↔Remote flips blocked for 120 s after a switch, transitions to/from Offline immediate. Do not change the rule without changing the tests and `docs/Smart-Connect.md`.
+10. **Sensors**: entities are derived from the sanitised hostname (`safe_hostname`). CPU, memory, uptime, status, battery are `sensor.*`; microphone, camera and DND are `binary_sensor.*`. Status is `Idle` after 300 s without input. Idle ≥ 900 s forces at least 5 min between reports; Power Saver on battery forces at least 15 min. Microphone, camera and DND exist only on Windows; active app works on Windows and macOS. `docs/Sensors.md` is the reference table.
 
----
+## UI conventions
 
-## IPC reference
+- **Design tokens first**: colours, radii, shadows and focus rings come from `ui/css/tokens.css` (`--surface`, `--text-2`, `--accent`, ...). Both light and dark themes must look right; test dark mode for any new component.
+- **Layout primitives** in `preferences.css`: `.section`, `.section-title`, `.card`, `.row` (+ `.stack`, `.indent`, `.is-disabled`), `.card-foot`. New settings must reuse them.
+- In `preferences.js`, the view is re-rendered from `state.form` (a deep clone of the settings) on every structural change. Inputs use `data-bind="path"` (dot paths such as `servers.0.localUrl`), buttons use `data-action="..."`, and all rendering goes through the `row()` / `toggleRow()` / `switchControl()` helpers. Escape every dynamic value with `esc()`.
+- Icon-only buttons need `aria-label` and `title`; inputs need a `<label>`/`aria-label`. Focus states use `--focus`.
+- Direction-agnostic CSS: use `margin-inline-start`, `padding-inline-end`, `inset-inline-end`; RTL is checked by switching the language to Hebrew. URLs, tokens, paths and logs stay left-to-right (`unicode-bidi: plaintext`, `.log-view { direction: ltr }`).
+- The real windows are 940×640 (setup, not resizable), 1060×720 with a 880×600 minimum (preferences) and 900×600 minimum (dashboard). Both local pages also have a narrow fallback below 760 px; keep it working.
 
-### shell preload.js → main.js
+## i18n rules
 
-| Channel | Type | Description |
-|---|---|---|
-| `save-config` | invoke | Save URL from setup wizard |
-| `save-onboarding-config` | invoke | Save full onboarding config |
-| `test-ha-connection` | invoke | Test a URL/token pair |
-| `config-saved` | send | Setup complete → open main window |
-| `reset-config` | invoke | Wipe config and relaunch |
-| `open-preferences` | send | Open Preferences window |
-| `toggle-pip` | send | Show/hide PiP window |
-| `switch-server` | send | Switch active server by ID string |
-| `network-status` | receive | Status update from main → shell |
+- `ui/locales/translations.json` holds 8 languages (`en`, `fr`, `es`, `de`, `it`, `pt`, `nl`, `he`) with flat dot keys and `{name}` placeholders. English is the fallback.
+- HTML uses `data-i18n`, `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-aria`. JS uses `t('key', { vars })`. Dynamic families (`prefs.<tab>.title`, `prefs.nav.<id>`, `status.<target>`, `prefs.sensors.interval<N>`, `prefs.appearance.theme_<id>`) are built with template strings.
+- **Every key must exist in all 8 languages with the same placeholders.** After changing UI text, run the key coverage and placeholder checks from `docs/Development.md`.
+- Copy must describe what the code actually does. Do not promise features that do not exist (for example CSS template variables such as `{{output}}`, playback metadata, or a built-in script allow-list): earlier drafts did, and they were removed.
 
-### preload-prefs.js → main.js
+## Testing and checks
 
-| Channel | Type | Description |
-|---|---|---|
-| `get-settings` | invoke | Load all settings |
-| `save-settings` | invoke | Save all settings |
-| `get-servers` | invoke | Load server profiles array |
-| `save-servers` | invoke | Save server profiles + set active |
-| `get-error-logs` | invoke | Recent log entries |
-| `export-error-logs` | invoke | Save logs to disk |
-| `open-external` | send | Open URL in default browser |
+- Run `cargo test -p ha-core` after touching `ha-core`. Add or update a test when you change a rule.
+- Run `cargo check -p ha-desktop` after touching `src-tauri` or the command surface.
+- For UI changes, verify in a browser preview: serve `ui/` statically and open `index.html` / `preferences.html`. When `window.__TAURI__` is absent, `ui/js/mock.js` answers every command. Look at light, dark, Hebrew (RTL) and narrow widths before calling it done.
+- Cross-compiling from Linux to Windows/macOS is not supported in CI-less environments because the TLS crate needs a native C toolchain; the release workflow builds on real Windows, macOS and Ubuntu runners.
 
----
+## Release process
 
-## electron-store keys
+- Update the version in `Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and add an entry to `docs/Changelog.md`.
+- Push a tag `vX.Y.Z`. `.github/workflows/release.yml` runs the core tests, builds bundles plus the signed updater packages and `latest.json` on Windows, macOS and Ubuntu 22.04 with `tauri-apps/tauri-action`, and attaches them to a draft GitHub release. Publish the draft after checking the assets: the in-app updater only sees published releases.
+- Signing needs two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and, if the key has a password, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The matching public key is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. A local copy of the generated key lives in `.secrets/` (gitignored; never commit it, never paste it in a chat or an issue).
+- Icons come from `ui/assets/logo.svg`; never edit `src-tauri/icons/*` by hand.
 
-| Key | Type | Default | Description |
-|---|---|---|---|
-| `haUrl` | string | — | Active local HA URL |
-| `remoteUrl` | string | — | Active remote URL |
-| `useRemote` | bool | false | Force remote |
-| `smartConnectEnabled` | bool | true | Auto-failover |
-| `startupPath` | string | '' | Relative path opened on launch |
-| `servers` | array | null | Multi-server profiles (migrated from haUrl on first load) |
-| `activeServerId` | string | — | ID of the active server profile |
-| `displayScale` | number | 100 | Zoom factor (50–200) |
-| `customCSS` | string | '' | CSS injected into HA BrowserView |
-| `startupScripts` | string | '' | Shell commands run at launch |
-| `startupScriptsSafeMode` | bool | true | Show confirmation before scripts |
-| `reportMedia` | bool | true | Master mic/camera toggle |
-| `reportDnd` | bool | true | DND sensor |
-| `reportMic` | bool | true | Microphone sensor |
-| `reportCamera` | bool | true | Camera sensor |
-| `reportActiveApp` | bool | true | Active app sensor |
-| `sensorIntervalMinutes` | number | 1 | 1 / 5 / 15 |
-| `powerSaverMode` | bool | false | Reduce frequency on battery |
-| `autoLaunch` | bool | false | Login item |
-| `globalShortcut` | bool | false | Ctrl+Alt+H toggle |
-| `autoUpdates` | bool | true | update-electron-app |
-| `biometricLock` | bool | false | TouchID / Windows Hello |
-| `mediaPlayerEntity` | string | 'media_player.all' | Media key target |
-| `windowBounds` | object | {w:1200,h:800} | Saved window geometry |
-| `windowMaximized` | bool | false | Restore maximized state |
-| `app-language` | string | system | UI language code |
+## Known pitfalls
 
-**Secure storage (keytar):** API token stored as `TOKEN_SERVICE = 'home-assistant-desktop'`, `TOKEN_ACCOUNT = 'ha-api-token'`. Use `getApiToken()` / `setApiToken()` — never read it directly from the store.
-
----
-
-## Critical patterns and invariants
-
-### HTTP response body draining
-Every `net.request` **must** drain the response body or the socket leaks:
-```js
-request.on('response', (response) => {
-    response.on('data', () => {});  // drain — mandatory
-    response.on('end', () => resolve({ ok: response.statusCode < 400 }));
-    response.on('error', () => resolve({ ok: false }));
-});
-```
-This was the root cause of the OOM crash fixed in v1.0.27. Never skip it — including fire-and-forget calls like `sendMediaService`.
-
-### No innerHTML in injected scripts
-If `inject.js` is ever wired up to run inside the HA page again, use DOM API only (`createElement`, `setAttribute`, `textContent`). Never use `innerHTML` — XSS risk.
-
-### execFile over exec for external commands
-Use `execFile('osascript', ['-e', script])` not `exec(\`osascript -e ${script}\`)`. Template literals in exec = command injection.
-
-### windowsHide on all exec() calls
-All `exec()` / `execPromise()` calls on Windows must include `{ windowsHide: true }` to suppress visible console windows.
-
-### Deep link origin validation
-`handleDeepLink` must validate that the target URL's origin matches the configured HA URL. Reject cross-origin paths silently.
-
-### IPC listener deduplication
-Before registering any `ipcRenderer.on(channel, ...)`, call `ipcRenderer.removeAllListeners(channel)` to prevent accumulation across hot-reloads.
-
-### updateTrayMenu() after any server change
-After `switchToServer()` or `save-servers`, always call `updateTrayMenu()` to rebuild the tray context menu with the new radio state.
-
-### Sensor tick loop — generation counter
-`startSensorReporting()` is called at startup and again on every `save-settings`. The module-level `sensorGeneration` counter is incremented on each call. Every `tick` closure captures its generation at creation time and checks `sensorGeneration !== generation` before rescheduling. Never remove this guard — without it, each `save-settings` creates a parallel tick loop that can't be stopped.
-
-### Linux ozone-platform — X11 vs Wayland
-At startup, check `process.env.WAYLAND_DISPLAY` before applying Chromium flags:
-- Wayland session → `ozone-platform-hint=auto` + `WaylandWindowDecorations`
-- X11 session → `ozone-platform=x11` (explicit, no auto-probe)
-
-`ozone-platform-hint=auto` on an X11 session causes Chromium to probe both backends and accumulate GPU framebuffer memory over time — was root cause of the 31 GB system RAM fill on Linux Mint Cinnamon (issue #5, v1.0.29).
-
----
-
-## Smart Connect + WebSocket
-
-- **WebSocket** (`connectHaWebSocket`): connects to `/api/websocket`, does auth handshake, reconnects after 8 s on close. Provides real-time status.
-- **HTTP health check** (`evaluateSmartConnect`): runs every **300 s** as a failover detector. Has a **120 s cooldown** on switches to prevent flapping.
-- After switching servers, reset `smartConnectState.currentTarget = 'unknown'` before calling `evaluateSmartConnect()`.
-
----
-
-## Sensor delivery queue
-
-Failed sensor POSTs go into `sensorDeliveryState.queue` (max 1000 items). A `setInterval` every 10 s calls `flushSensorQueue()`. Items older than their `nextAttemptAt` are replayed. Exponential backoff is applied on repeated failures.
-
----
-
-## Multi-server profiles
-
-`servers[]` in the store. Auto-migrated from `haUrl`/`remoteUrl` on first load by `loadServers()`. Each entry: `{ id, name, localUrl, remoteUrl, useRemote, smartConnect }`. `switchToServer(id)` updates the store keys, reloads the view, and calls `updateTrayMenu()`.
-
----
-
-## Sensor entity IDs
-
-| Entity | Description |
-|---|---|
-| `sensor.desktop_cpu_usage` | CPU % |
-| `sensor.desktop_memory_usage` | RAM % |
-| `sensor.desktop_status` | Active / Idle |
-| `sensor.desktop_uptime` | Hours |
-| `sensor.desktop_battery_level` | Battery % |
-| `sensor.desktop_battery_status` | charging / discharging |
-| `sensor.desktop_active_app` | Foreground app name |
-| `binary_sensor.desktop_microphone` | Mic in use |
-| `binary_sensor.desktop_camera` | Camera in use |
-| `binary_sensor.desktop_dnd` | DND active |
-
----
-
-## Platform notes
-
-| Feature | Windows | macOS | Linux |
-|---|---|---|---|
-| Active app | PowerShell | AppleScript | — |
-| DND | PowerShell (Focus Assist registry) | AppleScript | — |
-| Mic/Camera | PowerShell | lsof / AppleScript | — |
-| Battery | PowerShell WMI | pmset | /sys/class/power_supply |
-| Wayland | — | — | auto-detected via WAYLAND_DISPLAY |
-
----
-
-## Languages
-
-8 languages in `src/locales/translations.json`: `en`, `fr`, `es`, `de`, `it`, `pt`, `nl`, `he`.  
-To add a language: add a key in `translations.json` and an `<option>` in `index.html` and `preferences.html`.
-
----
-
-## What NOT to do
-
-- Never add `[skip ci]` to a code commit — releases must be built
-- Never use `innerHTML` in any script injected into the HA page
-- Never call `exec()` with template-literal user input — use `execFile`
-- Never forget to drain response bodies in `net.request` handlers (including fire-and-forget POSTs)
-- Never amend or force-push `main` — CI tags commits, force-push breaks the release graph
-- Never store the API token in electron-store — use `getApiToken()` / `setApiToken()` (keytar)
-- Never batch unrelated features in one commit if they affect separate concerns
-- Never remove the `sensorGeneration` check from the sensor tick loop — it prevents duplicate parallel loops
-- Never apply `ozone-platform-hint=auto` unconditionally on Linux — always check `WAYLAND_DISPLAY` first
+- `AppState` holds `RwLock`/`Mutex` values; a poisoned lock is recovered with `unwrap_or_else(|e| e.into_inner())` throughout the code. Keep that style.
+- `save_settings` normalises URLs, syncs the top-level `haUrl`/`remoteUrl`/`useRemote`/`smartConnectEnabled` with the active server, and forces a navigation + Smart Connect re-evaluation when the active server changes. Do not bypass it from the UI.
+- On close, the dashboard window hides to the tray unless `AppState.quitting` is set. Setup exits the app when closed without a configured URL.
+- The media keys are registered as global shortcuts (`MediaPlayPause`, `MediaTrackNext`, `MediaTrackPrevious`) and call `media_player` services with the token. `globalShortcut` controls only the toggle shortcut; the media keys are always registered.
+- Automatic updates run through `tauri-plugin-updater`. `update::check` stores its result in `AppState.update` (also returned in `Bootstrap.update`), `update::install` downloads, verifies the signature and calls `app.restart()`, so it never returns. The startup check runs 12 s after launch when the `autoUpdate` setting is on; the tray item and Preferences → Advanced use the same functions. The manifest endpoint is `https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/latest.json`.
+- `ui/js/mock.js` is a preview-only stub. It must never be imported by Rust or relied on for behaviour.

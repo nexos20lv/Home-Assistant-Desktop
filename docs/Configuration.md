@@ -1,91 +1,96 @@
 # Configuration
 
-All settings live in **Preferences**, accessible from:
+All settings live in one window: **Preferences**. Open it from the tray menu (**Preferences…**). The window has six sections in the left navigation: **Connection**, **Sensors**, **Appearance**, **Servers**, **System** and **Advanced**.
 
-- **Tray icon** → right-click → Preferences  
-- **Title bar** → gear icon  
-- **Keyboard shortcut** → `Ctrl + ,` (Windows/Linux) or `Cmd + ,` (macOS)  
-- **Right-click context menu** inside the dashboard
+Changes are kept in memory until you press **Save changes**. While something is pending, the footer shows *Unsaved changes* and the **Discard** button becomes active. Closing the window without saving drops the pending edits. **Save changes** saves every section at once.
 
-Preferences has five tabs: **General**, **Sensors**, **Advanced**, **Servers**, and **Translations**.
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+S` / `Cmd+S` | Save changes |
+| `Ctrl+1` … `Ctrl+6` (also with `Cmd`) | Jump to a section |
 
----
+## Connection
 
-## General tab
+| Setting | Key in `settings.json` | Default | Description |
+| --- | --- | --- | --- |
+| Local URL | `haUrl` | *(empty)* | Address used first on your local network. `http://` is added when the scheme is missing; trailing slashes are removed. |
+| Remote URL | `remoteUrl` | *(empty)* | Address used away from home or as the Smart Connect fallback. |
+| Smart Connect | `smartConnectEnabled` | `true` | Checks both addresses and switches automatically. See [Smart-Connect](Smart-Connect). |
+| Prefer the remote address | `useRemote` | `false` | Always use the remote URL when it is set, even if the local URL answers. |
+| Startup page | `startupPath` | *(empty)* | Path opened when the dashboard loads, e.g. `/lovelace/home`. Empty opens the root. |
 
-### Connection section
+The card at the top shows the active server, the current target (**Local**, **Remote** or **Offline**), whether the WebSocket API is authenticated, the address in use, the time of the last check, the number of queued sensor reports, and a **Check now** button.
 
-| Setting | Description | Default |
-|---|---|---|
-| **Local Instance URL** | Primary HA address on your LAN (e.g. `http://192.168.1.5:8123`) | — |
-| **Remote Instance URL** | External URL used when local is unreachable | — |
-| **Use Remote URL** | Force the app to always use the remote address | Off |
-| **Smart Connect v2** | Auto-detect the fastest reachable URL; see [Smart Connect](Smart-Connect.md) | On |
-| **Startup Dashboard Path** | Relative path opened on launch (e.g. `/lovelace/home`). Leave blank for the default dashboard. | — |
+The local and remote URLs shown here belong to the active server profile. Editing them also updates that profile when you save. If you manage several servers, the **Servers** section is the better place to edit them.
 
-> **Startup path example:** If your local URL is `http://homeassistant.local:8123` and you set the startup path to `/lovelace/living-room`, the app will open `http://homeassistant.local:8123/lovelace/living-room` on launch.
+## Sensors
 
-### System Behavior section
+See [Sensors](Sensors) for the full entity list and timing rules.
 
-| Setting | Description | Default |
-|---|---|---|
-| **Language** | App UI language. Choices: EN, FR, ES, DE, IT, PT, NL | System locale |
-| **Display Scale** | Zoom level of the HA dashboard (80 % – 110 %) | 100 % |
-| **Launch on Startup** | Start the app when you log into Windows/macOS | Off |
-| **Global Shortcut** | Enable `Ctrl + Alt + H` to toggle window visibility | Off |
-| **Auto-Updates** | Receive silent updates in the background | On |
-| **Biometric Lock** | Require TouchID (macOS) or Windows Hello before showing the window | Off |
+- **Access token** — paste a long-lived access token to add or replace it. **Remove** clears it from the keychain and from the fallback file. Once saved, only a masked hint such as `••••abcd` is shown.
+- **Media player entity** (`mediaPlayerEntity`, default `media_player.all`) — the `media_player` entity that receives play/pause, next and previous commands from the keyboard media keys.
+- **Activity reported** — independent switches for **Media activity** (`reportMedia`), and its two sub-options **Microphone in use** (`reportMic`) and **Camera in use** (`reportCamera`), plus **Active application** (`reportActiveApp`, entity `sensor.<name>_desktop_active_app`) and **Do Not Disturb** (`reportDnd`). All are on by default.
+- **Update interval** (`sensorIntervalMinutes`) — **Every minute** (default), **Every 5 minutes** or **Every 15 minutes**.
+- **Power saver** (`powerSaverMode`, default off) — report at most every 15 minutes while on battery and not charging.
 
----
+Microphone, camera and Do Not Disturb are only available on Windows (see [Sensors](Sensors)); the switches are kept for when you use the same settings file on Windows.
 
-## Sensors tab
+## Appearance
 
-See the dedicated [Desktop Sensors](Sensors.md) page for entity IDs, automation examples, and platform notes.
+- **Theme** (`theme`, default `system`) — **System**, **Light** or **Dark**. It applies to the setup wizard and Preferences windows. The Home Assistant dashboard keeps its own Home Assistant theme.
+- **Language** (`language`, default *System default*) — English, Français, Español, Deutsch, Italiano, Português, Nederlands or עברית. It applies to the app windows only, and Hebrew switches the layout to right-to-left.
+- **Dashboard zoom** (`displayScale`, 50–200 %, default 100 %) — zoom applied to the dashboard window.
+- **Custom CSS preset** — loads a preset from the themes folder into the CSS box below. **Open themes folder** opens the folder in your file manager.
+- **Custom CSS** (`customCss`) — CSS injected into the dashboard page each time it loads and when you save. **Clear** empties the box. There are no template variables: the text is injected as written.
+- **Reload dashboard** — reloads the dashboard window, which re-applies the saved CSS.
 
-| Setting | Description | Default |
-|---|---|---|
-| **Remote API Access Token** | Long-Lived Access Token from HA Profile | — |
-| **Default Media Player** | Entity ID targeted by keyboard media keys | `media_player.all` |
-| **Mic/Camera Reporting** | Master toggle for microphone and camera sensors | On |
-| **Microphone Sensor** | `binary_sensor.desktop_microphone` individually | On |
-| **Camera Sensor** | `binary_sensor.desktop_camera` individually | On |
-| **Active App Sensor** | Reports the foreground application name | On |
-| **DND / Focus Sync** | Reports Do-Not-Disturb / Focus mode state | On |
-| **Sensor Report Frequency** | 1 min / 5 min / 15 min | 1 min |
-| **Power Saver Mode** | Reduces frequency on battery or prolonged idle | Off |
+Details about presets and the themes folder are in [Custom-Themes](Custom-Themes).
 
----
+## Servers
 
-## Advanced tab
+See [Multi-Server](Multi-Server). Each profile stores a name, a local URL, a remote URL, a **Prefer remote** switch and a **Smart Connect** switch. The radio button on a card selects the active server.
 
-| Setting | Description |
-|---|---|
-| **Custom CSS** | CSS injected into the HA dashboard after every page load. Use it to hide the header, restyle cards, or change fonts. |
-| **Startup Scripts** | Shell commands executed at launch (one per line, max 20). A safe-mode dialog confirms before running if Safe Mode is on. |
-| **Startup Scripts Safe Mode** | Show a confirmation prompt with the full list before running scripts. Always leave this on unless you fully trust the scripts. |
-| **Error Log** | Recent runtime log entries. Use **Export Logs** to save them as a text file for issue reports. |
+## System
 
----
+| Setting | Key | Default | Description |
+| --- | --- | --- | --- |
+| Launch at startup | `autoLaunch` | `false` | Start the app when you sign in |
+| Global shortcut | `globalShortcut` | `false` | Register `Ctrl+Alt+H` (`Cmd+Alt+H` on macOS) to show or hide the window from any application |
+| Media keys | — | always on | Play/pause, next and previous track are forwarded to the selected media player |
+| Startup scripts | `startupScripts` | *(empty)* | Shell commands, one per line, run when the app starts |
+| Safe mode | `startupScriptsSafeMode` | `true` | Filter risky commands and ask for confirmation before running |
 
-## Servers tab
+If the global shortcut is already taken by another application, the app logs a warning in **Advanced → Application log** and keeps running without it. The media keys are always registered; when one of them is unavailable, an informational line is written to the log.
 
-See the dedicated [Multi-Server Profiles](Multi-Server.md) page.
+Startup scripts are run as your user account: `cmd /C <command>` on Windows and `sh -c <command>` on macOS and Linux. They run once, when the app finishes starting (not when you open Preferences). Up to 20 lines are used, empty lines are ignored. In Safe Mode:
 
----
+- commands longer than 200 characters, chained commands (`&&`, `||`, `;`, backticks) and destructive commands (`rm -rf /`, `mkfs`, `shutdown`, `reboot`, `del /s`, `dd if=`, fork bombs, `format c:`) are skipped and logged;
+- the remaining commands are listed in a confirmation dialog; they run only if you choose **Run scripts**.
 
-## Translations tab
+Safe Mode is a guard rail, not a sandbox. Only add commands you trust.
 
-Shows translation coverage for each supported language. The preview panel displays all translated keys for the selected language.
+## Advanced
 
-To add a new language or fix a translation, edit `src/locales/translations.json` and submit a pull request.
+- **Application log** — a ring buffer of recent events with time, level (`INFO`, `WARN`, `ERROR`) and message. **Refresh** reloads it, **Clear** empties it, **Export** writes a `.txt` file to the location you choose (the file dialog proposes your Downloads folder with a timestamped name `ha-desktop-logs-YYYYMMDD-HHMMSS.txt`). The log is kept in memory only and is lost when the app quits.
+- **Updates** — *Automatic updates* (on by default): check GitHub Releases at startup and ask before installing. The row below shows the installed version, the last result (*Up to date*, *Version x.y.z is available*, errors, or *Not checked yet*) and a button: **Check for updates**, then **Install and restart** when a newer version exists. Updates are signed and verified before installation; see [Power-User](Power-User#automatic-updates).
+- **About** — version, platform and architecture, configuration folder and themes folder paths, links to GitHub, the documentation and the support page.
+- **Reset the app** — **Reset and disconnect** asks for confirmation, then removes the saved URLs, server profiles and access token, closes the dashboard and Preferences, and opens the setup wizard again. The tray menu has the same action under **Reset configuration…**; the old `config.json` is not imported again.
 
----
+## Keyboard and mouse extras
 
-## Resetting the app
+- **Ctrl + mouse wheel** zooms the dashboard window; `Ctrl+0` resets the zoom (webview zoom, independent from *Dashboard zoom*).
+- Links that point to a site other than your configured servers open in your default browser instead of the dashboard window.
+- Clicking the tray icon opens the dashboard. `Alt+F4` or the close button hides the window to the tray while the app keeps running; use **Quit Home Assistant Desktop** in the tray menu to exit.
 
-To go back to the setup wizard:
+## The settings file
 
-- **Tray icon** → Reset Configuration  
-- **Disconnect button** (visible on `/config` and `/profile` pages inside HA)
+`settings.json` is written next to the old configuration file (see [Installation](Installation)). The keys are camelCase and match the table columns above, plus:
 
-This clears the stored URL and all server profiles. The app relaunches into the setup wizard.
+| Key | Description |
+| --- | --- |
+| `servers` | Array of `{id, name, localUrl, remoteUrl, useRemote, smartConnect}` |
+| `activeServerId` | `id` of the active profile; `haUrl`, `remoteUrl`, `useRemote` and `smartConnectEnabled` mirror it |
+| `window` | `{width, height, x, y, maximized}` — dashboard window geometry |
+| `installId` | Random identifier created on first start, used as the `unique_id` prefix of the sensor entities |
+
+Missing or invalid values are repaired on load: URLs are normalised, zoom is clamped to 50–200, unknown intervals fall back to 1 minute, unknown themes to `system`, unknown languages to `en`, and a single-server configuration without profiles gets a **Home** profile. Sensor entities keep stable `unique_id` values thanks to `installId`, so they survive a settings reset only if you keep that file.
