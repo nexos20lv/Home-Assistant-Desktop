@@ -1,0 +1,36 @@
+[package]
+name = "ha-core"
+description = "Core logic for Home Assistant Desktop: settings, Smart Connect, sensors and Home Assistant API clients."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+dirs = "7"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+uuid = { version = "1", features = ["v4"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["rt", "time", "sync", "macros", "net"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+battery = "0.7"
+user-idle = { version = "0.6", default-features = false, features = ["dbus"] }
+keyring = "4"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

@@ -1,103 +1,95 @@
 # Installation
 
-## System requirements
+## Requirements
 
-| | Minimum |
-|---|---|
-| **OS** | Windows 10 (64-bit), macOS 12 Monterey, Ubuntu 20.04 / Debian 11 |
-| **RAM** | 512 MB available |
-| **Disk** | 250 MB |
-| **Network** | Local or remote access to a Home Assistant instance |
+| Platform | Requirements |
+| --- | --- |
+| Windows 10 / 11 (x64) | WebView2 runtime (already installed on up-to-date Windows 10/11) |
+| macOS 10.15 (Catalina) or later | WKWebView (part of macOS) |
+| Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3 and libayatana-appindicator3 |
 
----
+On Debian or Ubuntu (22.04 or later), the Linux runtime libraries are:
 
-## Windows
-
-1. Go to the [Releases page](https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest).
-2. Download `Home-Assistant-Desktop-Setup-x.x.x.exe`.
-3. Run the installer — no admin rights required (installs per-user).
-4. The app launches automatically and places an icon in the system tray.
-
-**Auto-updates** are enabled by default via Squirrel. The app silently updates itself in the background and restarts when a new version is available.
-
-### Windows Defender SmartScreen
-
-If you see a "Windows protected your PC" prompt, click **More info → Run anyway**. The binary is unsigned (open-source project); the source code is fully auditable on GitHub.
-
----
-
-## macOS
-
-1. Download `Home-Assistant-Desktop-x.x.x.dmg` from the Releases page.
-2. Open the `.dmg`, drag the app to **Applications**.
-3. Launch from Launchpad or Spotlight.
-
-### "App is damaged" / Gatekeeper error
-
-Because the app is not notarized with an Apple Developer certificate, macOS quarantines it. Remove the quarantine flag once after install:
-
-```sh
-xattr -d com.apple.quarantine "/Applications/Home Assistant Desktop.app"
+```bash
+sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1
 ```
 
-Then launch normally from Finder.
+## Install a release build
 
-### macOS 26 (Tahoe) note
+Prebuilt packages are attached to each release on the GitHub Releases page:
 
-macOS 26 is a developer beta. Electron 40 is not yet validated against it. If you experience crashes on Tahoe, please [open an issue](https://github.com/nexos20lv/Home-Assistant-Desktop/issues) with the crash report.
+<https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest>
 
----
+| Platform | Package | Notes |
+| --- | --- | --- |
+| Windows | `.exe` installer or `.msi` | Installs the app and a Start menu entry |
+| macOS | `.dmg` | Open it and drag the app to Applications |
+| Linux | `.deb`, `.rpm` or AppImage | The AppImage needs no installation |
 
-## Linux
+### Windows
 
-### Debian / Ubuntu (.deb)
+1. Download the installer.
+2. Run it. If Windows SmartScreen shows a warning for a new release, choose **More info → Run anyway**.
+3. Start **Home Assistant Desktop** from the Start menu.
 
-```sh
-wget https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/home-assistant-desktop_x.x.x_amd64.deb
-sudo dpkg -i home-assistant-desktop_x.x.x_amd64.deb
-home-assistant-desktop
-```
+### macOS
 
-### Fedora / RHEL (.rpm)
+1. Open the `.dmg` and drag **Home Assistant Desktop** to **Applications**.
+2. The first time, open it with right-click → **Open** if Gatekeeper blocks an unsigned build.
 
-```sh
-sudo rpm -i home-assistant-desktop-x.x.x.x86_64.rpm
-home-assistant-desktop
-```
+### Linux
 
-### Wayland
+- **Debian/Ubuntu:** `sudo apt install ./home-assistant-desktop_2.0.0_amd64.deb`
+- **Fedora/openSUSE:** `sudo dnf install ./home-assistant-desktop-2.0.0-1.x86_64.rpm` (or your package manager's equivalent)
+- **AppImage:** make it executable (`chmod +x`) and run it.
 
-The app enables native Wayland window decorations automatically on Linux (`ozone-platform-hint=auto`). No extra flags or environment variables are needed. It falls back to XWayland if your compositor does not support the protocol.
+## First start
 
----
+On the first start, the setup wizard opens. It has three steps:
 
-## First launch
+1. **Local address** — the URL of Home Assistant on your local network, for example `http://homeassistant.local:8123` or `http://192.168.1.20:8123`. A scheme is added automatically if you omit it. **Test connection** checks the address before you continue.
+2. **Remote address** (optional) — the URL to use away from home, for example `https://your-home.ui.nabu.casa`. Leave it empty if you only connect at home.
+3. **Access token** (optional) — a long-lived access token from your Home Assistant profile. It is needed for desktop sensors, WebSocket status and media keys. You can add it later in **Preferences → Sensors**.
 
-After install the **Setup Wizard** opens automatically. It walks you through three steps:
+When you finish, the setup window closes and the dashboard opens. The connection status appears in the window title and the tray tooltip.
 
-1. **Local URL** — your HA address on your home network (e.g. `http://homeassistant.local:8123` or `http://192.168.1.5:8123`). The wizard validates the URL and auto-corrects common mistakes (missing protocol, trailing slash).
+### Upgrading from the Electron version
 
-2. **Remote URL** *(optional)* — your external address for when you're away from home. Nabu Casa (`https://xyz.ui.nabu.casa`), DuckDNS, Cloudflare Tunnel, and any other HTTPS endpoint all work.
+Version 2 uses the same configuration folder as version 1. On first start it reads the old `config.json` and imports your URLs, server settings, sensors options, CSS, scripts, window size and language. The old `apiToken` is moved into the system keychain (or the fallback file) and the plain-text copy is no longer used.
 
-3. **API Token** *(optional)* — a Long-Lived Access Token from your HA profile page. Required only for [Desktop Sensors](Sensors.md). You can add or change it later in Preferences.
+Things that changed between versions:
 
-Click **Finish** and the main window loads your Home Assistant dashboard.
+- The shell themes *frosted* and *oled* become **Dark**.
+- The biometric lock of version 1 is not part of version 2. Automatic updates are available again: the app checks GitHub Releases at startup and asks before installing a newer signed version (see [Power-User](Power-User#automatic-updates)).
+- The interface language now applies to the setup wizard and Preferences; the dashboard language stays a Home Assistant setting.
 
----
+## Where files are stored
 
-## Uninstall
+One folder is used on every platform: `<system config folder>/home-assistant-desktop`.
 
-- **Windows**: Settings → Apps → Home Assistant Desktop → Uninstall  
-- **macOS**: Drag `/Applications/Home Assistant Desktop.app` to Trash  
-- **Linux (.deb)**: `sudo dpkg -r home-assistant-desktop`  
-- **Linux (.rpm)**: `sudo rpm -e home-assistant-desktop`
-
-Stored data (URL, token, window position) lives in the Electron user-data directory:
-
-| OS | Path |
-|---|---|
+| Platform | Folder |
+| --- | --- |
 | Windows | `%APPDATA%\home-assistant-desktop` |
 | macOS | `~/Library/Application Support/home-assistant-desktop` |
 | Linux | `~/.config/home-assistant-desktop` |
 
-Delete that folder to fully reset the app to factory state.
+| File | Purpose |
+| --- | --- |
+| `settings.json` | All settings of version 2 |
+| `config.json` | Settings of the old Electron version (read once, then left untouched) |
+| `token.dat` | Access token fallback, used only when the OS keychain is unavailable |
+| `themes/` | Your own CSS presets, shown in **Preferences → Appearance** |
+
+The access token is stored in the system keychain under the service `home-assistant-desktop`, account `ha-api-token`. It is never displayed in full again after you save it; Preferences only shows a masked hint.
+
+## Uninstall
+
+- **Windows:** uninstall from *Settings → Apps*.
+- **macOS:** remove the app from *Applications*.
+- **Linux:** remove the package, or delete the AppImage file.
+
+To remove your settings too, delete the configuration folder listed above. Removing the configuration from **Preferences → Advanced → Reset and disconnect** (or from the tray menu) clears the URLs, server profiles and access token and opens the setup wizard again.
+
+## Build from source
+
+See [Development](Development) for prerequisites and build commands.

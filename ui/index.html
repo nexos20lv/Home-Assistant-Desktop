@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Home Assistant Desktop</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/setup.css">
+</head>
+<body class="setup-body">
+  <div class="setup-shell">
+    <aside class="brand-panel">
+      <div class="brand-top">
+        <div class="brand-mark"><img src="assets/logo.svg" alt=""></div>
+        <div>
+          <div class="brand-name" data-i18n="app.name">Home Assistant Desktop</div>
+          <div class="brand-version">Version 2.0 · Rust</div>
+        </div>
+      </div>
+
+      <div class="brand-copy">
+        <h1 data-i18n="setup.heroTitle">Your home, one keystroke away.</h1>
+        <p data-i18n="setup.heroText">Connect your Home Assistant instance and control your home from a fast native desktop app.</p>
+      </div>
+
+      <ul class="brand-features">
+        <li>
+          <span class="feature-icon" data-icon="zap"></span>
+          <div>
+            <strong data-i18n="setup.featureSmartTitle">Smart Connect</strong>
+            <span data-i18n="setup.featureSmartText">Uses your local address at home and your remote address when you are away.</span>
+          </div>
+        </li>
+        <li>
+          <span class="feature-icon" data-icon="activity"></span>
+          <div>
+            <strong data-i18n="setup.featureSensorsTitle">Desktop sensors</strong>
+            <span data-i18n="setup.featureSensorsText">Reports CPU, memory, battery and usage activity to Home Assistant.</span>
+          </div>
+        </li>
+        <li>
+          <span class="feature-icon" data-icon="monitor"></span>
+          <div>
+            <strong data-i18n="setup.featureNativeTitle">Native and light</strong>
+            <span data-i18n="setup.featureNativeText">A Rust core with the system webview. No browser engine bundled.</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="brand-foot" data-i18n="setup.brandFoot">Private by design. Your data stays on your network.</div>
+    </aside>
+
+    <main class="setup-main">
+      <header class="setup-top">
+        <ol class="stepper" id="stepper">
+          <li data-step="0">
+            <span class="dot">1</span>
+            <span class="label" data-i18n="setup.stepLocal">Local address</span>
+          </li>
+          <li data-step="1">
+            <span class="dot">2</span>
+            <span class="label" data-i18n="setup.stepRemote">Remote address</span>
+          </li>
+          <li data-step="2">
+            <span class="dot">3</span>
+            <span class="label" data-i18n="setup.stepToken">Access token</span>
+          </li>
+        </ol>
+        <div class="lang-picker">
+          <label class="sr-only" for="language-select" data-i18n="setup.language">Language</label>
+          <select id="language-select" class="select select-sm"></select>
+        </div>
+      </header>
+
+      <section class="setup-content">
+        <div class="step-panel" data-panel="0">
+          <h2 data-i18n="setup.localTitle">Your local address</h2>
+          <p class="step-desc" data-i18n="setup.localText">This is the address of Home Assistant on your home network. It is used first whenever you are at home.</p>
+          <label class="field-label" for="local-url" data-i18n="setup.localLabel">Local URL</label>
+          <input id="local-url" class="input input-lg" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123">
+          <p class="field-help" data-i18n="setup.localHelp">Example: http://192.168.1.20:8123 or http://homeassistant.local:8123</p>
+        </div>
+
+        <div class="step-panel hidden" data-panel="1">
+          <h2 data-i18n="setup.remoteTitle">Your remote address</h2>
+          <p class="step-desc" data-i18n="setup.remoteText">Optional. Used when your local address is not reachable, for example when you are away from home.</p>
+          <label class="field-label" for="remote-url">
+            <span data-i18n="setup.remoteLabel">Remote URL</span>
+            <span class="badge badge-neutral" data-i18n="common.optional">Optional</span>
+          </label>
+          <input id="remote-url" class="input input-lg" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://xyz.ui.nabu.casa">
+          <p class="field-help" data-i18n="setup.remoteHelp">Works with Nabu Casa, DuckDNS, a Cloudflare Tunnel or any HTTPS address. You can add it later.</p>
+        </div>
+
+        <div class="step-panel hidden" data-panel="2">
+          <h2 data-i18n="setup.tokenTitle">Access token</h2>
+          <p class="step-desc" data-i18n="setup.tokenText">A long-lived access token enables desktop sensors, media keys and real-time connection status. You can skip it and add it later.</p>
+          <label class="field-label" for="token-input">
+            <span data-i18n="setup.tokenLabel">Long-lived access token</span>
+            <span class="badge badge-neutral" data-i18n="common.optional">Optional</span>
+          </label>
+          <div class="input-with-btn">
+            <input id="token-input" class="input input-lg mono" type="password" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…">
+            <button type="button" class="btn btn-ghost btn-icon" id="toggle-token" data-i18n-aria="setup.showToken" aria-label="Show token"></button>
+          </div>
+          <p class="field-help" data-i18n="setup.tokenHelp">In Home Assistant, open your profile, go to Security, then Long-lived access tokens. The token is stored in your system keychain.</p>
+        </div>
+
+        <p id="autofix-hint" class="hint hidden" role="status"></p>
+        <div id="status" class="status hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <footer class="setup-footer">
+        <button id="back-btn" class="btn btn-secondary" type="button" data-i18n="common.back">Back</button>
+        <span class="footer-spacer"></span>
+        <button id="test-btn" class="btn btn-secondary" type="button">
+          <span class="spinner"></span>
+          <span data-icon="activity"></span>
+          <span class="btn-label" data-i18n="setup.testConnection">Test connection</span>
+        </button>
+        <button id="next-btn" class="btn btn-primary" type="button">
+          <span class="spinner"></span>
+          <span class="btn-label" data-i18n="common.continue">Continue</span>
+        </button>
+        <button id="finish-btn" class="btn btn-primary hidden" type="button">
+          <span class="spinner"></span>
+          <span class="btn-label" data-i18n="setup.finish">Finish setup</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script type="module" src="js/setup.js"></script>
+</body>
+</html>

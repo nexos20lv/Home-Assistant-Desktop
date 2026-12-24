@@ -1,207 +1,174 @@
-# Power User Tools
+# Power User Guide
+
+Everything in this page goes beyond the Preferences window: where the app stores its files, what the tray and global shortcuts do, and how to automate the app.
 
 ---
 
-## Startup Dashboard Path
+## Configuration folder
 
-Open a specific Lovelace view instead of the default dashboard on every launch.
+The app keeps the same folder name as the old Electron version, so your existing configuration is found automatically.
 
-**Preferences → General → Connection → Startup Dashboard Path**
-
-| Example path | What opens |
+| System | Folder |
 |---|---|
-| *(empty)* | HA default dashboard |
-| `/lovelace/home` | Your "home" Lovelace view |
-| `/lovelace/0` | First dashboard by index |
-| `/energy` | Energy dashboard |
-| `/history` | History panel |
-| `/_my_redirect/profile` | HA profile page |
+| Windows | `%APPDATA%\home-assistant-desktop` |
+| macOS | `~/Library/Application Support/home-assistant-desktop` |
+| Linux | `~/.config/home-assistant-desktop` |
 
-The path is appended to the active HA URL (local or remote), so Smart Connect still applies.
+| File | Purpose |
+|---|---|
+| `settings.json` | All settings (see the reference below) |
+| `token.dat` | Access token fallback, written only when the OS keychain is unavailable |
+| `themes\*.css` (`themes/*.css`) | Your custom dashboard CSS presets |
+| `config.json` | Legacy Electron settings — read once for migration, never modified |
 
----
+The exact paths are shown in **Preferences → Advanced → About**.
 
-## Custom CSS Injection
+### settings.json reference
 
-**Preferences → Advanced → Custom CSS**
+The file is written by the app, in camelCase. Close the app before editing it by hand; values are validated and corrected when loaded.
 
-The CSS you write here is injected into every HA page after it loads, including after SPA navigation. Common uses:
+| Key | Default | Meaning |
+|---|---|---|
+| `haUrl` | `""` | Local URL of the active server |
+| `remoteUrl` | `""` | Remote URL of the active server |
+| `useRemote` | `false` | Always prefer the remote URL |
+| `smartConnectEnabled` | `true` | Automatic Local / Remote failover |
+| `startupPath` | `""` | Path appended to the URL when the dashboard opens |
+| `servers` | `[]` | Server profiles: `{ id, name, localUrl, remoteUrl, useRemote, smartConnect }` |
+| `activeServerId` | `""` | Id of the active server profile |
+| `displayScale` | `100` | Dashboard zoom in percent (50–200) |
+| `customCss` | `""` | CSS injected into the dashboard |
+| `startupScripts` | `""` | Shell commands, one per line |
+| `startupScriptsSafeMode` | `true` | Safe Mode for startup scripts |
+| `reportMedia`, `reportMic`, `reportCamera`, `reportDnd`, `reportActiveApp` | `true` | Desktop sensor toggles |
+| `sensorIntervalMinutes` | `1` | `1`, `5` or `15` |
+| `powerSaverMode` | `false` | Slow down sensor reports on battery |
+| `autoLaunch` | `false` | Launch at login |
+| `autoUpdate` | `true` | Check GitHub Releases at startup and ask before installing an update |
+| `globalShortcut` | `false` | Enable the global Ctrl+Alt+H shortcut (on when chosen in Preferences) |
+| `mediaPlayerEntity` | `media_player.all` | Entity that receives media key commands |
+| `theme` | `"system"` | `system`, `light` or `dark` (app windows) |
+| `language` | `""` | Empty = follow the system; otherwise `en`, `fr`, `es`, `de`, `it`, `pt`, `nl`, `he` |
+| `window` | `1200 × 800` | `{ width, height, x, y, maximized }` of the dashboard window |
+| `installId` | generated | Persistent random id used in sensor `unique_id`s |
 
-### Hide the HA top navigation bar
+The top-level URL fields belong to the active server: saving in Preferences copies them into `servers[activeServerId]`.
 
-```css
-.header, header {
-  display: none !important;
-}
-app-toolbar {
-  display: none !important;
-}
-```
+### Access token storage
 
-### Change the HA font
+The token is stored in the operating system keychain under the service `home-assistant-desktop` and account `ha-api-token` (the same pair the Electron version used, so an existing token is reused). When no keychain is available, the app falls back to the plain file `token.dat` in the configuration folder and logs a warning. The token is never shown again in full: Preferences only show a masked hint (`••••` plus the last characters).
 
-```css
-body, ha-card {
-  font-family: "Inter", sans-serif !important;
-}
-```
+### Migration from the Electron version
 
-### Increase card padding for large monitors
-
-```css
-ha-card {
-  padding: 20px !important;
-}
-```
-
-### Dark background for sidepanel
-
-```css
-home-assistant-main {
-  --sidebar-background-color: #0c111d !important;
-}
-```
-
-CSS is re-applied on every page load, including after the app reconnects to a new server.
+When `settings.json` does not exist yet and `config.json` is found, the app imports it once: URLs, Smart Connect, startup path, custom CSS, startup scripts and their Safe Mode, sensor toggles, interval, power saver, auto launch, automatic updates, global shortcut, media player entity, zoom, window bounds, server profiles and the language. `shellTheme` is mapped to `light` or `dark`. The old plain-text `apiToken` is moved into the keychain (or `token.dat`) and `config.json` is left untouched.
 
 ---
 
-## Startup Scripts
+## Tray icon and window
 
-**Preferences → Advanced → Startup Scripts**
+Closing the dashboard window hides it to the system tray; the app keeps running. Left-clicking the tray icon shows the window again. The tray menu contains:
 
-Run local shell commands automatically when the app launches. One command per line, maximum 20 lines.
+| Item | Action |
+|---|---|
+| Open Home Assistant | Show and focus the dashboard |
+| Preferences… | Open the Preferences window |
+| Reload dashboard | Reload the Home Assistant page (re-applies the startup path) |
+| Picture-in-Picture | Open or close the small always-on-top window |
+| Servers | Submenu listing your server profiles; the active one is checked. Selecting one switches server immediately. |
+| Check connection now | Run a Smart Connect check immediately |
+| Check for updates… | Check GitHub Releases now; offers to install and restart when a newer version exists |
+| Support the project | Open the author's support page in your browser |
+| Reset configuration… | After a confirmation: remove settings and token and reopen the setup wizard |
+| Quit Home Assistant Desktop | Quit completely |
 
-**Safe Mode** (enabled by default) shows a confirmation dialog listing all commands before they run. Disable it only for fully trusted, read-only commands.
+The tray tooltip reads `Home Assistant Desktop — Local`, `— Remote` or `— Offline`, matching the dashboard window title (`Home Assistant Desktop — <server> · Local`).
 
-### Example: Wake on LAN
+### Automatic updates
+
+- **Automatic updates** (on by default) runs a silent check 12 seconds after launch. When a newer version exists, a dialog shows the version and release notes with **Later** and **Install and restart**. The result is also logged (`Update available: vX.Y.Z`, `No update available`, `Update check failed`).
+- **Preferences → Advanced → Updates** shows the installed version and the last result, with **Check for updates** and, when an update is available, **Install and restart**.
+- **Check for updates…** in the tray menu runs the same check and reports the result in a dialog.
+- Packages are downloaded from the GitHub release and verified against the public key in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`) before installation. Then the app installs the package and restarts; `settings.json`, the token and your themes are untouched.
+- The manifest is read from `https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/latest.json`, so `github.com` (and its release download hosts) must be reachable. Only published releases are seen by the updater.
+
+Only one instance runs: starting the app again focuses the existing window (a `--quit` command-line argument asks the running instance to quit). Links outside the configured Home Assistant servers always open in your default browser.
+
+---
+
+## Global shortcuts and media keys
+
+| Shortcut | Scope | Action |
+|---|---|---|
+| `Ctrl+Alt+H` (`Cmd+Alt+H` on macOS) | Global, when **Global shortcut** is on | Show or hide the dashboard window from any application |
+| `MediaPlayPause`, `MediaTrackNext`, `MediaTrackPrevious` | Global, always on | Send `media_player.play_pause`, `media_player.media_next_track` or `media_player.media_previous_track` to the configured **Media player entity** |
+| `Ctrl+S` / `Cmd+S` | Preferences window | Save changes |
+| `Ctrl+1` … `Ctrl+6` | Preferences window | Jump to a tab |
+
+If a shortcut is already claimed by another program, the app logs a warning (`Global shortcut Ctrl+Alt+H is unavailable`, or an info entry for an unavailable media key) and carries on without it. Media keys need a token; without one, a key press is ignored and logged.
+
+### Picture-in-picture
+
+The PiP window is a small always-on-top 420 × 260 window showing the page currently open in the dashboard (or the startup page if the dashboard is not loaded). Toggle it from the tray menu with **Picture-in-Picture**. It uses the same dashboard zoom and the same injected custom CSS as the main window, and it is closed when the app resets its configuration or when you toggle it again. It needs at least one configured URL.
+
+---
+
+## Deep links
+
+The app registers the `ha-desktop://` scheme at startup, so other programs, scripts and automations can open a page on your Home Assistant server. Both forms are accepted:
+
+```
+ha-desktop:///lovelace/home
+ha-desktop://lovelace/security?tab=1
+```
+
+The path is appended to the origin of the currently active address (the one Smart Connect chose); the app never navigates to another host. A link that does not resolve to the same origin is rejected and logged (`Rejected deep link`). If the app is not configured yet, the last link is kept and opened once setup finishes.
+
+Example: an automation on another machine can run `xdg-open "ha-desktop:///lovelace/security"` (Linux), `open "ha-desktop:///lovelace/security"` (macOS) or `start "" "ha-desktop:///lovelace/security"` (Windows) to bring the app up on that page.
+
+---
+
+## Startup page
+
+**Preferences → Connection → Startup page** sets the path opened when the dashboard loads. Root is used when empty. Examples: `/lovelace/home`, `/lovelace/0`, `/energy`, `/history`.
+
+---
+
+## Startup scripts
+
+**Preferences → System → Startup scripts** runs shell commands when the app starts, after the main window and the background services have started. They run once per app launch, not when the dashboard reloads.
+
+- One command per line. Empty lines are ignored and at most 20 lines are used.
+- Windows runs each line with `cmd /C` (without a console window); macOS and Linux run `sh -c`.
+- Commands run with your user account and the app does not wait for them. **Their output is discarded**: nothing is captured, and no value can be reused in CSS or elsewhere.
+
+### Safe Mode
+
+**Safe mode** is on by default. With Safe Mode on:
+
+1. Each line is checked first. Lines longer than 200 characters, lines containing chained commands (`&&`, `||`, `;`, backticks) and lines matching destructive patterns (`rm -rf /`, `mkfs`, `shutdown`, `reboot`, `del /s`, `dd if=`, `format c:`, fork bombs) are blocked and logged as `Blocked unsafe startup script`.
+2. If at least one command remains, the app shows a confirmation dialog titled **Run startup scripts?** listing the commands, with the buttons **Skip** and **Run scripts**.
+3. **Run scripts** executes them; **Skip** logs `Startup scripts skipped by user`.
+
+This is a guard rail, not a sandbox. With **Safe mode** off, every line (still limited to 20) runs immediately at startup without confirmation. Only add commands you trust.
+
+Examples:
 
 ```
 wakeonlan AA:BB:CC:DD:EE:FF
-```
-
-### Example: Mount a NAS share (macOS)
-
-```
-mount -t smbfs //user@nas/share /Volumes/NAS
-```
-
-### Example: Start a Python script
-
-```
-python3 /home/user/scripts/sync.py
-```
-
-### Security
-
-Commands are executed with the same permissions as the app (your user account). The app validates that commands are not injecting control characters and limits execution to 20 entries. Always leave Safe Mode enabled if scripts were not written by you.
-
----
-
-## Picture-in-Picture (PiP)
-
-Click the **PiP button** in the title bar (or use the shell button) to open the current HA page in a **floating 320×180 window** that stays on top of all other windows.
-
-Use cases:
-- Keep a camera feed visible while working
-- Monitor an energy panel during a long render
-- Show a music player card while coding
-
-The PiP window shares the same HA session (same login cookies), so it loads instantly without re-authentication.
-
----
-
-## Deep Linking
-
-Open a specific HA page from any external source using the `ha-desktop://` URL scheme.
-
-### Format
-
-```
-ha-desktop://<path>
-```
-
-The `<path>` is appended to the current active server URL. It must be on the same HA origin — cross-origin paths are rejected for security.
-
-### Examples
-
-| Deep link | Opens |
-|---|---|
-| `ha-desktop:///lovelace/home` | Home dashboard |
-| `ha-desktop:///config/integrations` | Integrations page |
-| `ha-desktop:///history?entity_id=sensor.temperature` | Entity history |
-
-### Registering on Windows
-
-The app registers itself as the `ha-desktop://` protocol handler on first launch. To trigger a deep link from a script:
-
-```powershell
-Start-Process "ha-desktop:///lovelace/home"
-```
-
-### Registering on macOS
-
-The handler is registered via the app's Info.plist. To trigger from Terminal:
-
-```sh
-open "ha-desktop:///lovelace/home"
-```
-
-### Registering on Linux
-
-```sh
-xdg-open "ha-desktop:///lovelace/home"
+python3 /home/leo/scripts/evening-lights.py
 ```
 
 ---
 
-## Media Keys
+## Logs
 
-Keyboard media keys (Play/Pause, Next, Previous) are captured globally and forwarded to the HA media player entity you configure.
+**Preferences → Advanced → Logs** shows the last 300 events kept in memory: settings loaded, Smart Connect switches, WebSocket authentication, sensor delivery failures, blocked scripts, and so on. Logs are not written to disk and start again at each launch.
 
-**Preferences → Sensors → Default Media Player** — set the entity ID (e.g. `media_player.living_room`).
-
-The app calls:
-- `media_player.media_play_pause`
-- `media_player.media_next_track`
-- `media_player.media_previous_track`
-
-Media key capture is active as long as the app is running, even when minimized to the tray.
+- **Export** opens a save dialog (default name `ha-desktop-logs-YYYYMMDD-HHMMSS.txt`) and writes the log there.
+- The refresh icon reloads the list; the trash icon clears it (**Clear logs**).
 
 ---
 
-## Global Keyboard Shortcut
+## Reset
 
-**Preferences → General → Global Shortcut** — enable to register `Ctrl + Alt + H`.
-
-Press it from any application to toggle the app window. Useful as a quick show/hide without touching the tray icon.
-
----
-
-## Display Scale
-
-**Preferences → General → Display Scale**
-
-Scales the entire HA dashboard from 80 % (more content, smaller UI) to 110 % (larger text). Default is 100 %. Useful on 4K monitors or when using the PiP window.
-
-Scale changes apply immediately without reloading the page.
-
----
-
-## Biometric Lock
-
-**Preferences → General → Biometric Lock**
-
-When enabled, the app requests TouchID (macOS) or Windows Hello at launch before showing the window. If authentication fails, the app quits.
-
-- Requires a device with a registered biometric (fingerprint sensor, Face ID, IR camera)
-- On macOS, the app must have Accessibility access for `systemPreferences.promptTouchID()` to work
-- Does not encrypt stored data — it only gates the UI
-
----
-
-## Window State Persistence
-
-The app remembers your window size, position, and maximized state across restarts. No configuration needed. Bounds are saved 500 ms after any resize or move with a debounce to avoid excessive disk writes.
-
-On a multi-monitor setup, if the saved position is off-screen (e.g. after unplugging a monitor), Electron automatically re-centers the window.
+**Preferences → Advanced → Reset and disconnect** (or **Reset configuration…** in the tray) removes `settings.json`, clears the token from the keychain and `token.dat`, closes the dashboard and Preferences windows, and reopens the setup wizard. Your `themes/*.css` files are not deleted.

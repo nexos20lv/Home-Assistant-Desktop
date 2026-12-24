@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preferences — Home Assistant Desktop</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/preferences.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/logo.svg" alt="">
+        <div>
+          <div class="name">Home Assistant Desktop</div>
+          <div class="sub" id="brand-sub">Preferences</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav" aria-label="Preferences sections"></nav>
+      <div class="sidebar-foot">
+        <div class="side-status" id="side-status">
+          <span class="status-dot" id="side-dot"></span>
+          <span class="label" id="side-status-label"></span>
+        </div>
+        <div class="side-version" id="side-version"></div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="main-scroll" id="scroll">
+        <div class="main-inner">
+          <header class="page-head">
+            <h1 id="page-title"></h1>
+            <p id="page-desc"></p>
+          </header>
+          <div id="view"></div>
+        </div>
+      </div>
+      <footer class="save-bar">
+        <div class="save-state" id="save-state">
+          <span class="unsaved-dot"></span>
+          <span id="save-state-text"></span>
+        </div>
+        <button id="discard-btn" class="btn btn-secondary" type="button" data-i18n="common.discard">Discard</button>
+        <button id="save-btn" class="btn btn-primary" type="button">
+          <span class="spinner"></span>
+          <span class="btn-label" id="save-btn-label" data-i18n="common.save">Save changes</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script type="module" src="js/preferences.js"></script>
+</body>
+</html>
