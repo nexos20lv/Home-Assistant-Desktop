@@ -139,7 +139,7 @@ What changed in 2.0, in short:
 - Multi-server profiles, dashboard zoom, custom CSS presets, Picture-in-Picture, deep links, startup scripts with Safe Mode, and controller (gamepad) navigation for handhelds and TV setups.
 - Your 1.x settings are imported on the first start (URLs, servers, CSS, scripts, sensors, language, window size). The old `config.json` stays on disk as a backup.
 
-Download: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
+Installers are attached to that release:
 
 | System | Requirements | File |
 | --- | --- | --- |
@@ -151,4 +151,4 @@ The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper 
 
 This is a ground-up rewrite, so the bugs tied to the old Electron code are gone with it, but I can't promise it is bug-free on every system and every dashboard. If something breaks, open an issue with your OS, the version shown in *Preferences → Advanced → About*, and the log exported from *Preferences → Advanced → Logs → Export* — that is the fastest way to get it fixed.
 
-Docs: https://github.com/nexos20lv/Home-Assistant-Desktop/tree/main/docs
+The user guide, configuration notes and troubleshooting pages are in the `docs` folder of the repository.
