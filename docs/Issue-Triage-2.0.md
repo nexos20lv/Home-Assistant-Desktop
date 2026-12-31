@@ -6,9 +6,9 @@ Snapshot of the repository opened items (2026-12-31) and how they relate to the 
 | --- | --- | --- | --- |
 | #17 Security hardening (run-script IPC, widget isolation, origins, innerHTML) | PR (Electron) | Superseded | Close, with comment |
 | #16 Sensor loop doubled on early return | PR (Electron) | Superseded | Close, with comment |
-| #15 Windows sensors: real values with one PowerShell run | PR (Electron) | Mostly carried into `platform.rs`; DND still uses the old registry value | Close, with comment; keep the DND point as a 2.0 follow-up |
+| #15 Windows sensors: real values with one PowerShell run | PR (Electron) | Carried into 2.0: active app, mic/camera and battery already in `platform.rs`, DND now uses `SHQueryUserNotificationState` | Close, comment: shipped in 2.0 |
 | #14 Windows & handheld fixes | PR (Electron) | Superseded | Close, with comment |
-| #13 Controller (gamepad) navigation | PR (Electron) | Not in 2.0.0 | Close; reopen the idea as a 2.0 feature request |
+| #13 Controller (gamepad) navigation | PR (Electron) | Implemented in 2.0 (`ui/js/gamepad.js`, injected by `windows.rs`, toggle in Preferences → System) | Close, comment: shipped in 2.0 |
 | #19 Black screen flash on app open | Issue | Retest on 2.0.0 | Comment, keep open until tested |
 | #18 App icon option | Issue | Native title bar now; no icon option | Comment, close or convert to feature request |
 | #12 App crash when minimized (Electron GPU/RAM) | Issue | Electron-specific | Comment, close pending retest on 2.0.0 |
@@ -17,19 +17,19 @@ Snapshot of the repository opened items (2026-12-31) and how they relate to the 
 
 - **#17** — `src-tauri/capabilities/default.json` gives IPC only to the `setup` and `preferences` windows; the main window has no IPC access. There is no script-execution command (20 commands, see `docs/Development.md`). Dynamic values in the UI are escaped (`esc()`), navigation is same-origin with other http/https links sent to the default browser, and deep links are validated against the active server origin (`crates/ha-core/src/urls.rs`). The Quick Controls widget and its preload do not exist any more.
 - **#16** — `src-tauri/src/tasks.rs` runs one task per job; loops wait on the revision signal and never reschedule themselves.
-- **#15** — `crates/ha-core/src/platform.rs`: Windows active app uses `GetForegroundWindow` + `QueryFullProcessImageNameW`; mic/camera read the per-app `ConsentStore` registry keys (`LastUsedTimeStop`); battery state comes from the `battery` crate. No PowerShell. DND still reads `NOC_GLOBAL_SETTING_TOASTS_ENABLED`, so it can stay `false` on current Windows 11 — the PR's `SHQueryUserNotificationState` idea is worth porting to 2.0.
+- **#15** — `crates/ha-core/src/platform.rs`: Windows active app uses `GetForegroundWindow` + `QueryFullProcessImageNameW`; mic/camera read the per-app `ConsentStore` registry keys (`LastUsedTimeStop`); battery state comes from the `battery` crate; `dnd_active()` now calls `SHQueryUserNotificationState` and treats `QUNS_QUIET_TIME` as Do Not Disturb. No PowerShell.
 - **#14** — updater is the signed Tauri updater with `latest.json`; Quit exits the app; title bar is the native one (`Home Assistant Desktop — <server> · <Local|Remote|Offline>`); zoom uses the webview zoom; Disconnect asks for confirmation; media keys are global shortcuts. `src-tauri/src/windows.rs`, `src-tauri/src/lib.rs`.
-- **#13** — No gamepad code exists in 2.0 (`ui/`, `src-tauri/`); nothing to carry over mechanically.
+- **#13** — Re-implemented in 2.0 without Electron: `ui/js/gamepad.js` is embedded in the binary and injected into the dashboard webview; it uses the browser Gamepad API, sends nothing over IPC or the network, and only acts while the window has focus. Button map: D-pad/left stick move, A select (hold = `hass-more-info`), X more-info, B close dialog / history back, Y Assist, LB/RB views, LT/RT page, right stick scroll, Menu sidebar, View full screen. Setting `gamepadNavigation` (default on), toggle in Preferences → System.
 - **#19** — The main window now loads the Home Assistant URL directly in a native window; the Electron shell page and custom title bar are gone. Not reproducible here; needs a test on real Windows 11.
 - **#18** — The app icon is generated from `ui/assets/logo.svg` (blue rounded square, white house) and the top bar is the native window title bar. There is no setting for a custom icon.
 - **#12** — The report describes the bundled Chromium GPU process; 2.0 uses WebView2 on Windows.
 
 ## Follow-ups for 2.0 (from this triage)
 
-1. Windows DND: replace the `NOC_GLOBAL_SETTING_TOASTS_ENABLED` read in `dnd_active()` with `SHQueryUserNotificationState` quiet time (from #15).
-2. Retest #19 (black flash) and #12 (crash while minimized) on a real Windows 11 machine, with a 2.0.0 build.
-3. Optional: controller (gamepad) navigation for handhelds, based on the button map in #13 (a 2.0 feature request, not a port of the old PR).
-4. Optional: a "custom app icon" option (from #18) if users ask for it.
+- Done in this round: DND via `SHQueryUserNotificationState` (#15) and controller navigation (#13, Rust/Tauri version).
+- Still open, for a real Windows 11 machine with a 2.0.0 build: retest #19 (black flash) and #12 (crash while minimized).
+- Optional: a "custom app icon" option (from #18) if users ask for it.
+- Check controller navigation with a real gamepad on a handheld (DND sensor and `platform.rs` need a Windows build to run).
 
 ---
 
@@ -45,7 +45,7 @@ Snapshot of the repository opened items (2026-12-31) and how they relate to the 
 
 ### Close pull request #15
 
-> Thanks for this work. 2.0.0 is a rewrite in Rust + Tauri and replaces the PowerShell probes: the active app comes from `GetForegroundWindow` plus the process path, mic and camera come from the per-app `ConsentStore` registry keys (no PowerShell, no console window), and battery state comes from the `battery` crate (discharging / charging / full). DND still reads `NOC_GLOBAL_SETTING_TOASTS_ENABLED`, which is exactly your point about current Windows 11; I will port that separately to 2.0. Closing this PR as obsolete.
+> Thanks for this work — it is in 2.0, in Rust. 2.0 is a rewrite in Rust + Tauri: the active app comes from `GetForegroundWindow` plus the process path, mic and camera come from the per-app `ConsentStore` registry keys (no PowerShell, no console window), battery state comes from the `battery` crate, and Do Not Disturb now uses your approach: `SHQueryUserNotificationState` with the quiet-time state instead of `NOC_GLOBAL_SETTING_TOASTS_ENABLED`. Closing this PR as superseded, and thanks for the detailed diagnosis.
 
 ### Close pull request #14
 
@@ -53,7 +53,7 @@ Snapshot of the repository opened items (2026-12-31) and how they relate to the 
 
 ### Close pull request #13
 
-> Thanks for this and for testing on the ROG Ally X. 2.0.0 is a rewrite in Rust + Tauri; the Electron shell (`shell.html`, `gamepad-input.js`) no longer exists, so this PR cannot be merged. The feature itself is still relevant for handhelds and TVs. Closing this PR; if you want, open a feature request with the button map you tested — it is a good reference for a 2.0 implementation.
+> Thanks for this and for testing it on the ROG Ally X. Your button map is now part of 2.0: since 2.0 is a Rust + Tauri rewrite, the Electron shell this PR patched is gone, so I re-implemented controller navigation in the new app (`ui/js/gamepad.js`, injected into the dashboard window) with the mapping you proposed: D-pad or left stick moves the highlight, A selects (hold A = more info), X = more info, B closes a dialog or goes back, Y opens Assist, LB/RB switch views, LT/RT page, right stick scrolls, Menu toggles the sidebar, View toggles full screen. It is on by default and can be switched off in Preferences → System → Controller navigation. Closing this PR as superseded; thank you for the work and for the testing notes.
 
 ### Issue #19 (black screen flash on app open)
 
@@ -67,8 +67,4 @@ Snapshot of the repository opened items (2026-12-31) and how they relate to the 
 
 > Thanks for the details. This report is against the Electron version. In 2.0.0 the bundled Chromium is gone and the dashboard runs in the system webview (WebView2 on Windows), so the GPU process behaviour you saw there no longer applies. Could you try 2.0.0 from the Releases page? If the app still crashes or keeps using memory while minimized for a while, open a new report with the log exported from Preferences → Advanced → Logs → Export. Closing for now; comment here if it still happens on 2.0.0.
 
-### Optional new feature request for #13
 
-Title: `[FEATURE]: Controller (gamepad) navigation on 2.0 (handhelds, TV PCs)`
-
-> Version 1.x had an open pull request for gamepad navigation (D-pad/left stick to move, A to select, B back, Y Assist, LB/RB views, right stick scroll, Menu sidebar, View full screen). It targeted the Electron shell, so it was closed with the 2.0 rewrite. This issue tracks the same idea for 2.0: drive the dashboard with a controller while the window is in the foreground, off by default or toggleable in Preferences.

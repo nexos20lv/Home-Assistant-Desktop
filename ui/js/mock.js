@@ -76,6 +76,7 @@ const state = {
     powerSaverMode: false,
     autoLaunch: false,
     autoUpdate: true,
+    gamepadNavigation: true,
     globalShortcut: false,
     mediaPlayerEntity: 'media_player.all',
     theme: 'system',

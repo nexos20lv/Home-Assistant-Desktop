@@ -46,6 +46,7 @@ Version **2.0** is a complete rewrite of the original Electron app. The user int
 - **Deep links** — `ha-desktop:///lovelace/security` opens that page on your active server. Any other URL is opened in your default browser instead.
 - **Dashboard customisation** — zoom from 50 % to 200 %, your own CSS injected on load, five built-in presets (Modern Inter Typography, OLED Pure Black, Kiosk Minimal, Frosted Glass, Cyberpunk Neon) and custom presets read from your themes folder.
 - **Automatic updates** — when the app starts it checks GitHub Releases for a newer signed version and asks before installing it and restarting. You can also check on demand from *Preferences → Advanced* or the tray menu (*Check for updates…*). Your settings are kept.
+- **Controller (gamepad) navigation** — drive the dashboard with a gamepad on handheld PCs and TV setups: D-pad or left stick to move the highlight, A to select (hold for more info), B to go back, LB/RB to switch views, LT/RT to page, right stick to scroll. On by default; switch it off in *Preferences → System*.
 - **Startup scripts with Safe Mode** — run simple shell commands at launch; Safe Mode blocks risky ones and asks for confirmation first.
 - **Automatic migration from 1.x** — the new app reads the old `config.json`, imports your settings and moves your API token into the OS keychain. Nothing to re-enter.
 

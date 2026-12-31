@@ -43,7 +43,7 @@ src-tauri/                  Tauri v2 application crate "ha-desktop"
   src/state.rs              AppState (settings, token, status, queue, revision channel, paths)
   src/commands.rs           IPC commands called by the UI
   src/tasks.rs              Background loops: Smart Connect, WebSocket, sensors, delivery queue
-  src/windows.rs            Main, setup, preferences and PiP windows; navigation guard; titles
+  src/windows.rs            Main, setup, preferences and PiP windows; navigation guard; titles; injected CSS and controller script
   src/tray.rs               Tray icon and menu
   src/update.rs             Updater plugin: startup and manual checks, prompt, install, restart
   src/themes.rs             Built-in CSS presets (embedded) and user themes from themes/
@@ -105,7 +105,7 @@ Machine-dependent code paths in `platform.rs`:
 | `state.rs` | `AppState`: `settings` (RwLock), `token` (RwLock), `logs`, `http` client, `smart` state machine, `status` (`NetStatus`), `revision` (tokio `watch` channel), `queue`, `paths`, `quitting`, `pending_deep_link`, `update` (`Mutex<UpdateCheck>`). `bump_revision()` notifies every background loop that settings changed. |
 | `commands.rs` | `#[tauri::command]` functions and the `Bootstrap` payload (see IPC below). |
 | `tasks.rs` | `start_services()` spawns four async loops and runs startup scripts. |
-| `windows.rs` | Creates the windows, guards navigation (same-origin allowed, other http/https links open in the default browser), injects and updates custom CSS, applies zoom and theme, updates title and tray tooltip, persists window geometry (debounced 600 ms). |
+| `windows.rs` | Creates the windows, guards navigation (same-origin allowed, other http/https links open in the default browser), builds the init script (custom CSS + `window.__HAD_GAMEPAD__` + `ui/js/gamepad.js` embedded with `include_str!`), injects and updates custom CSS, toggles controller navigation at runtime (CustomEvent `had-gamepad`), applies zoom and theme, updates title and tray tooltip, persists window geometry (debounced 600 ms). |
 | `tray.rs` | Tray icon `main-tray`: Open Home Assistant, Preferences…, Reload dashboard, Picture-in-Picture, Servers (checkable submenu, rebuilt on change), Check connection now, Check for updates…, Support the project, Reset configuration…, Quit. Left click shows the main window. |
 | `update.rs` | `UpdateCheck { available, version, notes, currentVersion, lastChecked, error }` in `AppState.update`. `check(app, manual)` runs `app.updater()?.check()` (endpoint `.../releases/latest/download/latest.json`) and stores the result; `install(app)` runs `download_and_install` (signature verified against `plugins.updater.pubkey`) then `app.restart()`, so it never returns; `spawn_startup_check` waits 12 s and prompts with a native dialog (Later / Install and restart) when `autoUpdate` is on; `spawn_manual_check` backs the tray item and shows the outcome in a dialog. |
 | `themes.rs` | `list(themes_dir, logs)`: built-in presets from `themes/*.css` via `include_str!` plus `*.css` files found in `<config>/themes`. A leading `/* Theme: Name */` comment gives the display name. |
@@ -206,7 +206,7 @@ Events:
 }
 ```
 
-`Settings` fields: `haUrl`, `remoteUrl`, `useRemote` (default `false`), `smartConnectEnabled` (`true`), `startupPath`, `servers[{ id, name, localUrl, remoteUrl, useRemote, smartConnect }]`, `activeServerId`, `displayScale` (100, 50–200), `customCss`, `startupScripts`, `startupScriptsSafeMode` (`true`), `reportMedia` (`true`), `reportDnd` (`true`), `reportMic` (`true`), `reportCamera` (`true`), `reportActiveApp` (`true`), `sensorIntervalMinutes` (1, 5 or 15; default 1), `powerSaverMode` (`false`), `autoLaunch` (`false`), `autoUpdate` (`true`), `globalShortcut` (`false`), `mediaPlayerEntity` (`media_player.all`), `theme` (`system`, `light` or `dark`), `language` (`""` = follow system), `window { width, height, x, y, maximized }`, `installId`.
+`Settings` fields: `haUrl`, `remoteUrl`, `useRemote` (default `false`), `smartConnectEnabled` (`true`), `startupPath`, `servers[{ id, name, localUrl, remoteUrl, useRemote, smartConnect }]`, `activeServerId`, `displayScale` (100, 50–200), `customCss`, `startupScripts`, `startupScriptsSafeMode` (`true`), `reportMedia` (`true`), `reportDnd` (`true`), `reportMic` (`true`), `reportCamera` (`true`), `reportActiveApp` (`true`), `sensorIntervalMinutes` (1, 5 or 15; default 1), `powerSaverMode` (`false`), `autoLaunch` (`false`), `autoUpdate` (`true`), `gamepadNavigation` (`true`), `globalShortcut` (`false`), `mediaPlayerEntity` (`media_player.all`), `theme` (`system`, `light` or `dark`), `language` (`""` = follow system), `window { width, height, x, y, maximized }`, `installId`.
 
 When the app has a single server, `normalize()` creates a "Home" profile automatically; with more than one, `haUrl`/`remoteUrl`/`useRemote`/`smartConnectEnabled` mirror the active profile.
 
@@ -273,6 +273,10 @@ The mock keeps settings, token, logs, themes and status in memory and answers `g
 1. Write `#[tauri::command] pub fn my_command(app: AppHandle, arg: String) -> Result<T, String>` in `src-tauri/src/commands.rs`. Use `app.state::<AppState>()` to reach settings, token, logs or the HTTP client.
 2. Register it in the `tauri::generate_handler![…]` list in `src-tauri/src/lib.rs`.
 3. Call it from the UI with `await call('my_command', { arg })` (argument names are converted to camelCase on the JS side). Add a case in `ui/js/mock.js` if the preview should support it.
+
+### Controller navigation script
+
+`ui/js/gamepad.js` is plain JS embedded in the binary (`include_str!`) and injected into the dashboard webview through the window init script; it uses no IPC and sends no data. It reads `window.__HAD_GAMEPAD__ = { enabled }` and listens to the `had-gamepad` CustomEvent dispatched by `apply_settings_to_main` when `gamepadNavigation` changes. Only the main frame runs it, and it only acts while `document.hasFocus()`. The Rust side only stores the setting and injects the script, so the navigation logic can be tested in a plain page with a mocked `navigator.getGamepads` (a `<ha-card data-entity="light.x">` element receives `hass-more-info` from hold A or X).
 4. Only the `setup` and `preferences` windows can call commands; the main window shows the remote dashboard and has no IPC permission.
 
 ### Add a sensor

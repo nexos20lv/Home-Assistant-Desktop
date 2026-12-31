@@ -1,92 +1,96 @@
-/* Design tokens for Home Assistant Desktop. */
+/* Design tokens for Home Assistant Desktop.
+   Neutral surfaces, a single accent colour, small radii. Light is the default. */
 
 :root {
   color-scheme: light;
 
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto,
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Inter", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius: 9px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
 
-  --bg: #f4f5f7;
+  --bg: #f5f5f6;
   --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --surface-hover: #f1f3f6;
-  --sidebar: #fbfbfc;
-  --border: #e5e7ec;
-  --border-strong: #d3d7df;
-  --text: #14161a;
-  --text-2: #4d5562;
-  --text-3: #8a919e;
+  --surface-2: #fafafa;
+  --surface-hover: #f1f1f2;
+  --sidebar: #fbfbfb;
+  --border: #e7e7ea;
+  --border-strong: #d3d3d8;
+  --text: #141416;
+  --text-2: #55555d;
+  --text-3: #8c8c95;
 
-  --accent: #0369a1;
-  --accent-2: #0284c7;
-  --accent-soft: #e7f3fb;
-  --accent-border: #b9dcf2;
-  --accent-text: #075985;
+  --accent: #1d4ed8;
+  --accent-2: #1d4ed8;
+  --accent-hover: #1b45be;
+  --accent-soft: #eef2ff;
+  --accent-border: #cbd7fb;
+  --accent-text: #1e45b8;
   --on-accent: #ffffff;
-  --switch-on: #0284c7;
+  --switch-on: #1d4ed8;
 
   --success: #15803d;
-  --success-soft: #e9f7ee;
-  --success-border: #b8e2c7;
-  --warn: #b45309;
-  --warn-soft: #fdf3e3;
-  --warn-border: #f0d4a6;
-  --danger: #b91c1c;
-  --danger-soft: #fdecec;
-  --danger-border: #f2c2c2;
+  --success-soft: #edf7f0;
+  --success-border: #c6e3d0;
+  --warn: #a16207;
+  --warn-soft: #fbf4e6;
+  --warn-border: #ead9b3;
+  --danger: #b42318;
+  --danger-soft: #fcecea;
+  --danger-border: #efc4bf;
 
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
-  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
-  --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14), 0 2px 8px rgba(16, 24, 40, 0.06);
-  --focus: 0 0 0 3px rgba(2, 132, 199, 0.22);
+  --shadow-xs: 0 1px 1px rgba(16, 16, 20, 0.04);
+  --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 16, 20, 0.08);
+  --shadow-lg: 0 12px 32px rgba(16, 16, 20, 0.14);
+  --focus: 0 0 0 3px rgba(29, 78, 216, 0.22);
 
-  --brand-1: #0a1526;
-  --brand-2: #0d2238;
-  --brand-3: #0b4a6f;
+  --brand-1: #101216;
+  --brand-2: #15181d;
+  --brand-3: #1c2430;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0b0d10;
-  --surface: #13161a;
-  --surface-2: #171b20;
-  --surface-hover: #1d2229;
-  --sidebar: #0f1216;
-  --border: #242a32;
-  --border-strong: #343c47;
-  --text: #f3f5f7;
-  --text-2: #b2bcc8;
-  --text-3: #7c8794;
+  --bg: #0c0d0f;
+  --surface: #151619;
+  --surface-2: #1a1b1f;
+  --surface-hover: #1f2125;
+  --sidebar: #101113;
+  --border: #26282d;
+  --border-strong: #3a3d44;
+  --text: #f2f3f5;
+  --text-2: #a8abb3;
+  --text-3: #757982;
 
-  --accent: #38bdf8;
-  --accent-2: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.12);
-  --accent-border: rgba(56, 189, 248, 0.32);
-  --accent-text: #7dd3fc;
-  --on-accent: #06202e;
-  --switch-on: #38bdf8;
+  --accent: #4d7ef7;
+  --accent-2: #4d7ef7;
+  --accent-hover: #6690f9;
+  --accent-soft: rgba(77, 126, 247, 0.14);
+  --accent-border: rgba(77, 126, 247, 0.34);
+  --accent-text: #9db8ff;
+  --on-accent: #ffffff;
+  --switch-on: #4d7ef7;
 
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.1);
   --success-border: rgba(74, 222, 128, 0.28);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.1);
-  --warn-border: rgba(251, 191, 36, 0.28);
+  --warn: #f0b429;
+  --warn-soft: rgba(240, 180, 41, 0.1);
+  --warn-border: rgba(240, 180, 41, 0.28);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.1);
   --danger-border: rgba(248, 113, 113, 0.3);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
-  --focus: 0 0 0 3px rgba(56, 189, 248, 0.3);
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --focus: 0 0 0 3px rgba(77, 126, 247, 0.35);
 }

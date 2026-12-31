@@ -15,6 +15,7 @@ Version 2 is a full rewrite of the earlier Electron app. It keeps your settings 
 - **Customisation** — system, light or dark app theme, 8 languages (including right-to-left Hebrew), dashboard zoom, CSS presets and custom CSS. See [Custom-Themes](Custom-Themes).
 - **Startup scripts** — run shell commands when the app starts, with a Safe Mode that filters risky commands and asks for confirmation.
 - **Automatic updates** — checks GitHub Releases at startup, asks before installing a newer signed version and restarts; a manual check is in Preferences → Advanced and in the tray menu.
+- **Controller navigation** — a gamepad can move, select and go back in the dashboard (handheld PCs, TV); toggle in Preferences → System.
 - **Tray menu** — open the window, open Preferences, reload the dashboard, open a Picture-in-Picture window, switch server, check the connection now, support the project, reset the configuration, quit.
 
 ## Documentation map
