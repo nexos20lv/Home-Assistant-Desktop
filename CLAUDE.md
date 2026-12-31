@@ -7,7 +7,7 @@ Instructions for AI assistants and contributors working in this repository.
 **Home Assistant Desktop 2.0** — a native desktop client for Home Assistant, written in **Rust + Tauri v2**. The old Electron implementation (Node.js main process, Chromium renderer, React-less HTML pages, `inject.js`) was removed in 2.0 and must not be brought back. If an old doc, snippet or memory mentions `src/main`, `src/renderer`, `package.json` scripts or `electron-store`, it is outdated.
 
 - Repository: `nexos20lv/Home-Assistant-Desktop`
-- Version: `2.0.0` (`Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` must stay in sync)
+- Version: `2.0.1` (`Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` must stay in sync)
 - License: MIT
 - User-facing docs are in English (`README.md`, `USER_GUIDE.md`, `docs/`); the app itself is translated into 8 languages.
 
@@ -106,7 +106,7 @@ There is no `npm install`, no Vite, no TypeScript and no JS test runner. Do not 
 ## Release process
 
 - Update the version in `Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and add an entry to `docs/Changelog.md`.
-- Push a tag `vX.Y.Z`. `.github/workflows/release.yml` runs the core tests, builds bundles plus the signed updater packages and `latest.json` on Windows, macOS (arm64 on `macos-latest`, Intel x64 on `macos-15-intel`) and Ubuntu 22.04 with `tauri-apps/tauri-action`, and attaches them to a draft GitHub release. The same job builds the Arch package with `packaging/arch/build-pkg.sh` and uploads it with `gh release upload` (tags only). Custom installer art lives in `src-tauri/installer/` (DMG background, NSIS header/sidebar). Publish the draft after checking the assets: the in-app updater only sees published releases.
+- Push a tag `vX.Y.Z`. `.github/workflows/release.yml` runs the core tests, builds bundles plus the signed updater packages and `latest.json` on Windows, macOS (arm64 on `macos-latest`, Intel x64 on `macos-15-intel`) and Ubuntu 22.04 with `tauri-apps/tauri-action`, and attaches them to a draft GitHub release. The same job builds the Arch package with `packaging/arch/build-pkg.sh` and uploads it with `gh release upload` (tags only). Custom installer art lives in `src-tauri/installer/` (DMG background, NSIS header/sidebar). A final `checksums` job (needs `build`, tags only) downloads every asset of the release, writes `SHA256SUMS` (SHA-256 of each file, `sha256sum` format) and uploads it to the release. Publish the draft after checking the assets: the in-app updater only sees published releases.
 - Signing needs two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and, if the key has a password, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The matching public key is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. A local copy of the generated key lives in `.secrets/` (gitignored; never commit it, never paste it in a chat or an issue).
 - Icons come from `ui/assets/logo.svg`; never edit `src-tauri/icons/*` by hand.
 
