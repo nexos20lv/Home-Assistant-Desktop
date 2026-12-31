@@ -103,12 +103,15 @@ jobs:
             | System | Requirements | File |
             | --- | --- | --- |
             | Windows 10 / 11 (x64) | Microsoft Edge WebView2 Runtime | `.exe` installer or `.msi` |
-            | macOS 10.15+ | WKWebView (built in) | `.dmg` |
-            | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm` or `.AppImage` |
+            | macOS 11+ (Apple Silicon and Intel) | WKWebView (built in) | `.dmg` (`aarch64` or `x64`) |
+            | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm`, `.pkg.tar.zst` (Arch) or `.AppImage` |
 
             - **Windows:** run the installer. If SmartScreen shows a warning, choose **More info → Run anyway**.
             - **macOS:** open the `.dmg` and drag the app to Applications. The first time, use right-click → **Open** if Gatekeeper blocks it.
-            - **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1`, then `sudo apt install ./home-assistant-desktop___VERSION___amd64.deb`, or run the AppImage (`chmod +x`).
+            - **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1`, then `sudo apt install ./home-assistant-desktop___VERSION___amd64.deb`.
+            - **Linux (Fedora/openSUSE):** install the `.rpm`.
+            - **Linux (Arch):** `sudo pacman -U ./home-assistant-desktop-___VERSION___-1-x86_64.pkg.tar.zst`.
+            - **Linux (any):** run the AppImage (`chmod +x`).
 
             The app is not code-signed yet: on Windows confirm the SmartScreen prompt, on macOS right-click the app and choose Open the first time.
 
@@ -122,3 +125,22 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      # Linux: build an Arch Linux package from the compiled binary and attach it to the release.
+      - name: Build Arch Linux package
+        if: matrix.platform == 'ubuntu-22.04' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          sudo apt-get install -y libarchive-tools zstd
+          bash packaging/arch/build-pkg.sh "${GITHUB_REF_NAME}" target/release/home-assistant-desktop dist
+
+      - name: Attach Arch Linux package to the release
+        if: matrix.platform == 'ubuntu-22.04' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Wait for the release to exist: tauri-action creates it when the first build job finishes.
+          for i in $(seq 1 20); do
+            gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 && break
+            sleep 15
+          done
+          gh release upload "${GITHUB_REF_NAME}" dist/*.pkg.tar.zst --clobber

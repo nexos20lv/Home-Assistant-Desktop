@@ -22,9 +22,9 @@ Prebuilt packages are attached to each release on the GitHub Releases page:
 
 | Platform | Package | Notes |
 | --- | --- | --- |
-| Windows | `.exe` installer or `.msi` | Installs the app and a Start menu entry |
-| macOS | `.dmg` | Open it and drag the app to Applications |
-| Linux | `.deb`, `.rpm` or AppImage | The AppImage needs no installation |
+| Windows | `.exe` installer or `.msi` | Installs the app and a Start menu entry; the `.exe` lets you pick the installer language and to install for the current user or for all users |
+| macOS | `.dmg` (`aarch64` or `x64`) | Open it and drag the app to Applications |
+| Linux | `.deb`, `.rpm`, `.pkg.tar.zst` (Arch) or AppImage | The AppImage needs no installation |
 
 ### Windows
 
@@ -39,9 +39,12 @@ Prebuilt packages are attached to each release on the GitHub Releases page:
 
 ### Linux
 
-- **Debian/Ubuntu:** `sudo apt install ./home-assistant-desktop_2.0.0_amd64.deb`
-- **Fedora/openSUSE:** `sudo dnf install ./home-assistant-desktop-2.0.0-1.x86_64.rpm` (or your package manager's equivalent)
+- **Debian/Ubuntu:** `sudo apt install ./home-assistant-desktop_2.0.1_amd64.deb`
+- **Fedora/openSUSE:** `sudo dnf install ./home-assistant-desktop-2.0.1-1.x86_64.rpm` (or your package manager's equivalent)
+- **Arch Linux/Manjaro/EndeavourOS:** `sudo pacman -U ./home-assistant-desktop-2.0.1-1-x86_64.pkg.tar.zst` (pacman installs `gtk3`, `webkit2gtk-4.1`, `libsoup3` and `libayatana-appindicator`)
 - **AppImage:** make it executable (`chmod +x`) and run it.
+
+The Arch package is built by `packaging/arch/build-pkg.sh`. The built-in updater only replaces AppImage copies: for `.deb`, `.rpm` and Arch packages, install the new package over the old one (the app shows this in *Check for updates*).
 
 ## First start
 

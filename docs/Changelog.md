@@ -4,6 +4,24 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ---
 
+## [2.0.1] — 2026-12-31
+
+Packaging update with one small Linux change: automatic updates now only run on AppImage copies.
+
+### Added
+
+- **Arch Linux package** — `home-assistant-desktop-2.0.1-1-x86_64.pkg.tar.zst`, built in CI by `packaging/arch/build-pkg.sh`. It installs the binary, the desktop entry and the icons, and depends on `gtk3`, `webkit2gtk-4.1`, `libsoup3`, `libayatana-appindicator` and `hicolor-icon-theme`. Install with `sudo pacman -U`.
+- **Custom Windows installer (NSIS)** — branded header (150×57) and sidebar (164×314) images, the app icon as installer and uninstaller icon, a language selector (English, French, Spanish, German, Italian, Portuguese, Brazilian Portuguese, Dutch, Hebrew) and an installation scope page (current user without administrator rights, or all users).
+- **Custom macOS disk image (DMG)** — branded 660×400 background with logo, arrow and the hint "Drag the app into Applications".
+
+### Changed
+
+- The release workflow builds and attaches the Arch package on the Ubuntu job (`packaging/arch/build-pkg.sh`).
+- Linux install instructions cover Arch, Debian/Ubuntu, Fedora/openSUSE and AppImage.
+- **Automatic updates on Linux** — the startup check and the update prompt only run when the app runs from an AppImage (`APPIMAGE` environment variable set). On a copy installed with `pacman`, `apt` or `dnf`, *Check for updates* shows that updates come from the package manager instead of downloading an update the app cannot install.
+
+---
+
 ## [2.0.0] — 2026-12-24
 
 Complete rewrite of the application in Rust with Tauri v2. The Electron runtime is gone: the dashboard is rendered by the system webview (WebView2, WKWebView or WebKitGTK) and the setup and preferences windows are plain HTML/CSS/ES modules with no Node.js and no bundler. The configuration folder (`home-assistant-desktop`) and the keychain entry of the token are unchanged, so existing installations are picked up on first start.
