@@ -4,6 +4,66 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ---
 
+## [2.0.0] — 2026-12-24
+
+Complete rewrite of the application in Rust with Tauri v2. The Electron runtime is gone: the dashboard is rendered by the system webview (WebView2, WKWebView or WebKitGTK) and the setup and preferences windows are plain HTML/CSS/ES modules with no Node.js and no bundler. The configuration folder (`home-assistant-desktop`) and the keychain entry of the token are unchanged, so existing installations are picked up on first start.
+
+### Added
+
+- **New user interface** — a redesigned three-step setup wizard (local address, remote address, access token) and a six-tab Preferences window (Connection, Sensors, Appearance, Servers, System, Advanced) with light and dark themes, an unsaved-changes indicator, one "Save changes" button for every setting, Discard, `Ctrl/Cmd+S` to save and `Ctrl/Cmd+1…6` to switch tabs.
+- **Hebrew (RTL) support** — 8 languages in total: English, French, Spanish, German, Italian, Portuguese, Dutch and Hebrew, with right-to-left layout.
+- **Multi-server profiles** — add, rename, remove and activate servers from Preferences, or switch from the tray submenu. Each profile keeps its own local/remote URLs, "Prefer remote" and Smart Connect options. Switching server navigates the dashboard and restarts Smart Connect.
+- **Smart Connect improvements** — HTTP probe of `/api/` every 5 minutes, manual "Check now", a 120 s anti-flap cooldown between Local and Remote, immediate transitions to and from Offline, a "Prefer remote" override, and a clear status card (Local / Remote / Offline, API connected, last check, queued events).
+- **Live connection status** — the window title and the tray tooltip show the active server and target; the status is confirmed by an authenticated Home Assistant WebSocket (25 s pings, 45 s idle timeout) with automatic reconnection.
+- **Dashboard zoom** — 50 % to 200 % through a slider (100 % default).
+- **Custom CSS editor** with built-in presets (Modern Inter Typography, OLED Pure Black, Kiosk Minimal, Frosted Glass, Cyberpunk Neon) and user presets read from the `themes` folder (`/* Theme: Name */` title comment).
+- **Real desktop activity sensors** — `binary_sensor.<host>_desktop_microphone`, `binary_sensor.<host>_desktop_camera` and `binary_sensor.<host>_desktop_dnd` are now actually reported, plus the new `sensor.<host>_desktop_active_app` and `sensor.<host>_desktop_media_status`. The older CPU, memory, uptime, battery and status sensors are kept.
+- **Idle detection** — `sensor.<host>_desktop_status` reports `Idle` after 5 minutes without input; after 15 minutes without input the reporting period is raised to at least 5 minutes.
+- **Power Saver mode** — on battery, reporting slows to at most every 15 minutes.
+- **Offline delivery queue** — sensor reports that fail with a retryable error are kept in memory (up to 1 000 entries, oldest dropped) and retried with exponential backoff (5 s, 10 s, 20 s, … capped at 5 minutes); the queued count is shown in Preferences.
+- **Secure token storage** — the access token is kept in the OS keychain under the same service and account names as before (`home-assistant-desktop` / `ha-api-token`) and falls back to a `token.dat` file with owner-only permissions on Unix. The token is never sent back to the UI once saved; only a masked hint is shown.
+- **Automatic migration** — the old Electron `config.json` is imported on first start (URLs, CSS, scripts, sensor toggles, theme, language, window bounds, server profiles) and a plain-text `apiToken` is moved to the keychain.
+- **Startup scripts with Safe Mode** — up to 20 commands, run at app start; Safe Mode (default) filters chained and destructive commands and shows a confirmation dialog before running anything.
+- **Automatic updates** — the Tauri updater checks GitHub Releases 12 s after launch when **Automatic updates** is on (default), shows the version and release notes with *Later* / *Install and restart*, verifies the package signature, installs it and restarts the app. **Check for updates** is available in Preferences → Advanced and as *Check for updates…* in the tray menu. The old `autoUpdate` preference is imported.
+- **Application log** — recent events in Preferences → Advanced, with a plain-text export through a save dialog.
+- **Tray menu** — Open Home Assistant, Preferences…, Reload dashboard, Picture-in-Picture, Servers submenu, Check connection now, Check for updates…, Support the project, Reset configuration…, Quit.
+- **Deep links** — `ha-desktop://lovelace/home` (or `ha-desktop:///lovelace/home`) opens the path on the active server; links received before setup finishes are applied once it completes.
+- **Test suite** — 50 unit tests in `ha-core` covering settings, URL handling, Smart Connect, the REST and WebSocket clients, sensors, the retry queue, Safe Mode checks, token storage and logs.
+
+### Changed
+
+- **Rust + Tauri v2** application: one small native binary using the system webview instead of a bundled Chromium and Node.js runtime.
+- The dashboard is loaded directly in the main window; the custom title bar is replaced by the native window title (`Home Assistant Desktop — <server> · <Local|Remote|Offline>`).
+- Preferences saves everything at once; editing the active server keeps the top-level address fields in sync.
+- Smart Connect considers an address reachable when `/api/` answers with any status from 200 to 499; 401/403 still count as reachable and are reported as "login required" in the wizard.
+- Sensor interval is selectable in minutes (1, 5 or 15); default is every minute.
+- Media keys (play/pause, next, previous) are registered as global shortcuts and forwarded to the configured media player entity (default `media_player.all`).
+- Theme setting applies to the app windows only (System, Light, Dark); the Home Assistant dashboard keeps its own theme.
+- Window size, position and maximized state are saved again after a short debounce.
+- The reset action (Preferences or tray) now removes the settings and token, closes the app windows and reopens the setup wizard.
+
+### Removed
+
+- Electron, Node.js and the bundled Chromium engine, with the Electron build scripts and packaging.
+- `update-electron-app` and its auto-updater toggle; replaced by the signed Tauri updater described above (still controllable from *Automatic updates*).
+- The biometric lock (TouchID / Windows Hello).
+- The "Quick Controls" widget and the DOM injection script that patched the dashboard header.
+- Frosted Glass and OLED Black as app shell themes (both are available as dashboard CSS presets instead).
+- The hardcoded Linux `ozone-platform` flags that were only needed by Electron.
+
+### Fixed
+
+- Sensors that earlier documentation listed but the app never sent (microphone, camera, Do Not Disturb, active application) are now implemented.
+- A single task each handles Smart Connect, the WebSocket, sensor reporting and the delivery queue; saving settings no longer starts duplicate loops.
+- Deep-link targets are validated against the active server origin, with no path traversal.
+- The AppleScript call used for the active app on macOS passes fixed arguments and never goes through a shell.
+- On Windows, release builds have no console window and startup scripts run hidden.
+- Window bounds, display scale, language, theme, intervals and server ids are validated when settings are loaded.
+- Status changes (switch, authentication lost, token rejected) are emitted immediately to the Preferences window, and repeated WebSocket/sensor errors are rate-limited in the log.
+- Dynamic values in the setup and preferences windows are HTML-escaped before rendering.
+
+---
+
 ## [1.0.30] — 2026-05-20
 
 ### Fixed
@@ -55,7 +115,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - **CPU usage clamp** — values now clamped to `[0, 100]`
 - **French hardcoded strings in setup wizard** — `index.html` was displaying French text for all users
 - **IPC listener duplication** — `onNetworkStatus` now calls `removeAllListeners` before re-registering
-- **PiP window security** — `nodeIntegration: false, contextIsolation: true` added
+- **PiP window security** — `nodeIntegration: false`, `contextIsolation: true` added
 
 ### Added
 - **Multi-language support (i18n)** — 7 languages: EN, FR, ES, DE, IT, PT, NL

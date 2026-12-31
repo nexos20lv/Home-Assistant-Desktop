@@ -1,86 +1,96 @@
 # Smart Connect
 
-Smart Connect automatically selects the fastest reachable Home Assistant URL so the app works whether you are at home or away, without any manual switching.
+Smart Connect keeps the dashboard on the best address for Home Assistant. At home it uses the **local URL**; when the local URL stops answering it falls back to the **remote URL**; when nothing answers it shows **Offline**.
 
----
+## How a check works
 
-## How it works
+A check runs:
 
-### WebSocket monitor (real-time)
+- when the app starts (after setup, or right after saving new URLs or a token);
+- every **5 minutes** (300 s) in the background;
+- when you press **Check now** in **Preferences → Connection** or **Check connection now** in the tray menu;
+- immediately after you save a setting that affects the connection (URLs, *Prefer remote*, *Smart Connect*, token, server).
 
-When the app starts, it opens a persistent WebSocket connection to `/api/websocket` on your active HA URL. This connection:
+Each check sends `GET <url>/api/` to the candidate addresses. An address counts as **reachable** when the server answers with any HTTP status from 200 to 499. A `401` or `403` answer still means the server is reachable: Home Assistant is up but asks for authentication, which is reported separately as *API not authenticated*. Timeouts, DNS errors, refused connections and TLS certificate errors make the address unreachable.
 
-- Performs the HA authentication handshake (`auth_required` → `auth` → `auth_ok`)
-- Provides instant connection status (the pill in the title bar turns **Local**, **Remote**, or **Offline**)
-- Reconnects automatically 8 seconds after any disconnection
+## Decision rules
 
-### HTTP health-check (failover)
+Let *smart* be the **Smart Connect** switch and *force remote* the **Prefer the remote address** switch of the active server.
 
-Every 5 minutes the app tests both URLs with an HTTP request to `/api/`. If the active URL fails and the other one succeeds, Smart Connect switches to it. A **2-minute cooldown** prevents flapping when you are on a slow or intermittent connection.
+| Situation | Result |
+| --- | --- |
+| *Prefer the remote address* is on and a remote URL is set | **Remote** (the local URL is not even tested) |
+| *Smart Connect* is off | **Local** if a local URL is set, otherwise **Remote** if a remote URL is set, otherwise **Offline** |
+| *Smart Connect* is on, local URL answers | **Local** (local is always preferred) |
+| *Smart Connect* is on, local URL does not answer, remote URL answers | **Remote** |
+| *Smart Connect* is on, no address answers | **Offline** |
 
-### Decision logic
+When only one URL is configured, Smart Connect simply reports whether that URL answers: **Local** (or **Remote**) when it does, **Offline** when it does not.
 
-```
-if "Use Remote URL" is ON
-    → always use Remote URL
+## Anti-flapping cooldown
 
-else if Smart Connect is OFF
-    → always use Local URL
+Network changes can make the local address appear and disappear for a few seconds. To avoid reloading the dashboard in a loop:
 
-else (Smart Connect ON)
-    → test Local URL first
-        if reachable  → use Local
-        else test Remote URL
-            if reachable  → use Remote
-            else          → Offline
-```
+- the **first** decision after start-up or after a settings change is applied immediately;
+- after any switch, further switches between **Local** and **Remote** are blocked for **120 seconds**; the app keeps the current target until the cooldown ends;
+- transitions to or from **Offline** are always applied immediately, because there is nothing to reload when nothing answers;
+- saving a connection setting or switching server resets the state machine, so the next decision is immediate again.
 
----
+## What happens on a switch
 
-## Configuration
+When the effective target changes (or when the active server changes), the dashboard window navigates to the startup page of the new address: `<address>` plus your **Startup page** (for example `/lovelace/home`; empty means the root). A small page is not restored across the switch: you land on the startup page.
 
-| Setting | Where | Description |
-|---|---|---|
-| **Local URL** | Preferences → General → Connection | Your LAN address, checked first |
-| **Remote URL** | Preferences → General → Connection | Nabu Casa, DuckDNS, Cloudflare, etc. |
-| **Use Remote URL** | Preferences → General → Connection | Skip local entirely |
-| **Smart Connect v2** | Preferences → General → Connection | Enable/disable auto-failover |
+The status is shown in several places:
 
----
+| Place | What it shows |
+| --- | --- |
+| Dashboard window title | `Home Assistant Desktop — <server> · Local` (or `Remote`, `Offline`) |
+| Tray tooltip | `Home Assistant Desktop — <status>` |
+| Preferences → Connection card | Target badge, API badge, active address, last check time, number of queued reports |
+| Preferences → sidebar | Coloured dot and `<server> · <status>` |
 
-## Status pill
+The target badge uses green for **Local**, amber for **Remote** and red for **Offline**.
 
-The title bar shows a pill indicator with three states:
+## WebSocket status
 
-| Pill | Meaning |
-|---|---|
-| 🟢 **Local** | Connected via local URL |
-| 🟡 **Remote** | Connected via remote URL (local was unreachable) |
-| 🔴 **Offline** | Neither URL reachable |
+When an access token is saved, the app keeps a WebSocket session open to `<active address>/api/websocket` (retrying after 8 s on failure):
 
----
+- a successful `auth_ok` marks the API as authenticated — the Connection card shows **API connected**;
+- an invalid token marks it **API not authenticated** and writes a warning to the log once a minute at most;
+- a lost connection clears the authenticated flag; if the target was **Offline**, an authenticated WebSocket triggers a new Smart Connect check right away.
 
-## Recommended URL formats
+The **API** badge is independent from the target badge. With no token saved, the card shows **No token** and only HTTP checks run. Since a `401` answer counts as reachable, a server with an expired token still shows **Local** or **Remote**, together with **API not authenticated** — the dashboard page itself will ask you to log in again.
 
-| Type | Example |
-|---|---|
-| Local IP | `http://192.168.1.5:8123` |
-| mDNS hostname | `http://homeassistant.local:8123` |
-| Nabu Casa | `https://abc123.ui.nabu.casa` |
-| DuckDNS | `https://myhome.duckdns.org` |
-| Cloudflare Tunnel | `https://ha.yourdomain.com` |
+## Queued reports while offline
 
-The setup wizard auto-corrects missing `http://` prefixes and trailing slashes.
+When a sensor report cannot be delivered because of a network error, it is queued in memory instead of being lost. The queue holds up to **1000** reports (the oldest is dropped first), keeps the latest state per entity, and retries with exponential backoff starting at 5 seconds and capped at 5 minutes. The queue is flushed every 10 seconds, using the active address of the moment. Reports that Home Assistant rejects with `401`/`403` are dropped rather than retried (a wrong token will not fix itself). The queue is not written to disk and is lost when the app quits.
 
----
+The number of waiting reports appears on the Connection card (*N queued events*) and is included in the information returned to the Preferences window.
 
-## Troubleshooting
+## Typical setups
 
-**The pill shows Offline but HA is up**  
-Check that the API token is valid — the health check authenticates with it. A wrong or expired token returns a 401 which the app treats as unreachable.
+**Home and away with Nabu Casa**
 
-**The app is stuck on Remote when I'm home**  
-The 2-minute cooldown may be active. Wait for it to expire, or open Preferences → Save to force an immediate re-evaluation.
+- Local URL: `http://homeassistant.local:8123`
+- Remote URL: `https://your-home.ui.nabu.casa`
+- Smart Connect: on, Prefer the remote address: off.
 
-**I want to always use the remote URL**  
-Enable **Use Remote URL** in Preferences → General → Connection. Smart Connect is bypassed entirely.
+At home the dashboard uses the local address (fast, works without internet). Away, the local check fails and the app switches to the remote address.
+
+**VPN or WireGuard that stays connected**
+
+- Keep Smart Connect on and set the local URL to the address reachable through the VPN if it stays up everywhere; otherwise set **Prefer the remote address** to always use the remote URL.
+
+**Local only**
+
+- Only the local URL is set. Smart Connect is harmless: when the server is unreachable the status shows **Offline** and recovers as soon as it answers again.
+
+**Remote only**
+
+- Only the remote URL is set. **Local** never appears; the target is **Remote** when the address answers.
+
+## Limitations
+
+- Reachability is an HTTP check on `/api/`; it does not use ping or mDNS. If your router does not resolve `homeassistant.local`, use the IP address instead.
+- A captive portal that answers any HTTP request counts as reachable.
+- The check interval (5 minutes), the cooldown (120 s) and the 200–499 status rule are fixed; they are not configurable.

@@ -1,80 +1,57 @@
-# Multi-Server Profiles
+# Multi-Server
 
-Home Assistant Desktop supports multiple HA instances — home, office, vacation house, test server — all manageable from one place. Switch between them instantly without touching any configuration file.
+Home Assistant Desktop can keep several Home Assistant servers — a home instance, a family member's house, an office instance, a test instance — as **server profiles** and switch between them without retyping URLs or tokens.
 
----
+## Profiles
 
-## Overview
+Every profile stores:
 
-Each **server profile** stores:
-- A display name
-- A local URL
-- A remote URL (optional)
-- Whether to force remote mode
-- Whether Smart Connect is active for this server
+| Field | Key | Description |
+| --- | --- | --- |
+| Name | `name` | Label shown in Preferences and in the tray menu |
+| Local URL | `localUrl` | Address used first on your local network |
+| Remote URL | `remoteUrl` | Address used away from home |
+| Prefer remote | `useRemote` | Always use the remote address for this server |
+| Smart Connect | `smartConnect` | Automatic local/remote switching for this server |
 
-The **active server** is the one loaded on launch and shown in the dashboard. All other settings (sensor reporting, display scale, CSS, etc.) are shared across servers.
+All profiles share the same **access token**, the same sensors, appearance and system settings, and the same dashboard window. Each server keeps its own Home Assistant login in the webview storage, keyed by address, so switching back does not log you out.
 
----
-
-## Managing servers
+## Adding and editing profiles
 
 Open **Preferences → Servers**.
 
-### Adding a server
+- **Add a server** appends a new card named *New server*. Give it a name and at least one URL.
+- The round button on the left of a card (or **Use this server** on an inactive card) makes that server the **active** one.
+- **Trash** removes a profile. The last remaining profile cannot be removed.
+- All edits — names, URLs, switches, additions, removals and the active choice — are saved with the single **Save changes** button. **Discard** restores the saved state.
 
-1. Click **+ Add Server**.
-2. Fill in the **name**, **local URL**, and optionally the **remote URL**.
-3. Click the radio button on the left to make it the active server.
-4. Click **Save Servers**.
+A profile with neither a local URL nor a remote URL is removed when you save. If a name is left empty, the app uses the local host name or `Server N`. URL fields are normalised the same way as in the Connection section (`http://` added when missing, trailing slashes removed) and the two-letter server id is generated if it is missing or duplicated.
 
-### Editing a server
+## What "active server" means
 
-All fields are editable in-line — just type in the input boxes. Changes take effect after clicking **Save Servers**.
+One profile is active at a time; its id is stored as `activeServerId`. The top-level fields `haUrl`, `remoteUrl`, `useRemote` and `smartConnectEnabled` always mirror the active profile:
 
-### Removing a server
+- editing the local or remote URL in **Connection**, or the *Smart Connect* / *Prefer the remote address* switches there, changes the active profile when you save;
+- activating another profile in **Servers** immediately copies its URLs and switches into the Connection fields (as pending changes, until you save);
+- the Connection status card, the window title, the tray tooltip and the tray's **Servers** submenu all follow the active server.
 
-Click **Remove** on the server card. If you remove the active server, the first remaining server becomes active automatically.
+When you save and the active server changed, the app resets Smart Connect, rebuilds the tray menu, logs `Switched to server "<name>"` and loads the startup page of the new server.
 
-### Setting the active server
+## A single-server configuration
 
-Click the radio button on the left of any server card, then **Save Servers**. The dashboard reloads to the selected server immediately.
-
----
+If you only use one server, you do not have to think about profiles. On setup, and when settings are imported from version 1, the app creates one profile named **Home** with id `1` holding your URLs. A file with `haUrl`/`remoteUrl` but no `servers` array is repaired the same way on load.
 
 ## Switching from the tray
 
-When more than one server is configured, the tray context menu shows a **Servers** submenu with a radio list. Click any server name to switch to it live — no app restart, no Preferences window.
+The tray menu contains a **Servers** submenu with a checkable item per profile (profiles without a name are shown with their local URL). Clicking a profile switches to it immediately, with no Preferences window needed: settings are persisted, Smart Connect is reset and the dashboard navigates to that server's startup page.
 
-```
-Show App
-─────────
-Servers ▶  ● Home
-            ○ Office
-            ○ Test Server
-─────────
-Support the Project (☕)
-Reset Configuration
-─────────
-Quit
-```
+## Switching while offline
 
----
+A server can be selected even when it is unreachable. The app then shows **Offline** in the window title and tray tooltip and keeps retrying the Smart Connect checks every 5 minutes and whenever the network comes back through the WebSocket; the first check after a server switch is always applied immediately.
 
-## Migration from single-server setup
+## Tips
 
-If you set up the app before multi-server was available, your existing `haUrl` and `remoteUrl` are automatically migrated into a single server profile named **"Home"** on first launch. Nothing is lost.
-
----
-
-## Per-server API token
-
-The API token is shared across all servers. If your servers use different accounts or different tokens, update the token in **Preferences → Sensors → Remote API Access Token** after switching servers.
-
-A per-server token field is planned for a future release.
-
----
-
-## Deep linking with multiple servers
-
-Deep links (`ha-desktop://path`) always target the **currently active server**. If you need to target a specific server from an external shortcut, switch to it first via the tray, then trigger the deep link.
+- Give profiles short, distinct names: the name is used in the window title (`Home Assistant Desktop — Office · Local`) and in the tray menu.
+- If two profiles point to the same Home Assistant instance through different addresses, keep them as separate profiles (for example *Home — direct* and *Home — VPN*) — the tray submenu then becomes a quick way to force one route.
+- Sensor entities are named after the computer, not after the server. Each server receives the same `sensor.<hostname>_desktop_*` entities, with the same `unique_id`s (derived from `installId`), so entities are updated in place rather than duplicated.
+- The delivery queue retries pending sensor reports against the active server. Reports that were queued for a server you are leaving are sent to the new active server; clear the queue by letting it flush or by using a token that the server accepts.

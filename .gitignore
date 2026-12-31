@@ -1,11 +1,23 @@
+# Build output
+/target
+/src-tauri/gen
+/src-tauri/target
 node_modules
 out
 dist
 build
+
+# Local preview / screenshots
+/shots
+*.log
+
+# Environment and editor files
+.env
 .DS_Store
 Thumbs.db
-*.log
-.env
 .idea
 .vscode
 *.swp
+
+# Local signing keys and secrets
+/.secrets

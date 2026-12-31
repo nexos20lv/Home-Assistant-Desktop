@@ -2,165 +2,161 @@
 
 ---
 
-## Diagnostics first
+## Start with the logs
 
-Before diving into specific issues, open **Preferences → Advanced → Error Log**. It shows the last 300 runtime log entries with timestamps and severity levels. Most problems leave a trace here.
+Open **Preferences → Advanced → Logs**. The panel shows the last 300 events of the current session: settings loaded, Smart Connect switches, WebSocket authentication, sensor delivery failures, blocked scripts and more. Use **Export** to save them as a text file (a save dialog opens) so you can attach it to an issue, and **Clear logs** to start fresh.
 
-Click **Export Logs** to save them as a `.txt` file you can attach to a GitHub issue.
+Logs live in memory only and are lost when the app quits, so export them before quitting.
 
 ---
 
 ## Connection problems
 
-### White/blank screen on launch
+### The status card says Offline
 
-The app cannot reach your HA URL.
+The status card in **Preferences → Connection** shows the current target: **Local**, **Remote** or **Offline**, with the address in use and the time of the last check.
 
-1. Check that Home Assistant is running and accessible from a browser on the same machine.
-2. Open Preferences and verify the Local URL (and Remote URL if applicable).
-3. If the URL is correct, try clicking the **Reload** option in the right-click context menu.
-4. Check the Error Log for `did-fail-load` or `ERR_CONNECTION_REFUSED` entries.
+1. Open the address in a browser on the same computer. If it does not load there either, the problem is the network or Home Assistant itself.
+2. Check the port: `http://192.168.1.20:8123`, not `http://192.168.1.20`.
+3. For HTTPS, make sure the certificate is valid and trusted by the system. The app rejects invalid or self-signed certificates.
+4. Click **Check now** in the status card (or **Check connection now** in the tray) to retry immediately.
 
-### Status pill stuck on "Offline"
+Smart Connect checks both addresses at launch, then every 5 minutes. After switching between Local and Remote, it will not switch back for 120 seconds (to avoid flapping when the signal is unstable). Going Offline, or coming back online, is immediate.
 
-- Confirm the HA URL includes the correct port (`http://192.168.1.5:8123` not `http://192.168.1.5`).
-- If you use HTTPS, verify the certificate is valid (self-signed certs may be rejected).
-- Check that your firewall allows the app to make outbound connections on that port.
-- The 2-minute Smart Connect cooldown may be active — wait and it will re-check.
+### Test connection errors
 
-### App loads Local but should be using Remote (or vice versa)
+**Test connection** in the setup wizard shows one of these messages. The same error codes are used internally by Smart Connect checks.
 
-Smart Connect has a 2-minute cooldown to prevent flapping. Wait for it to expire or save Preferences to force an immediate re-evaluation. If you want to permanently force one URL, use **Use Remote URL** toggle.
-
-### WebSocket keeps reconnecting
-
-If the Error Log shows repeated `HA WebSocket disconnected` / `HA WebSocket error` entries:
-
-- Check that the API token is correct and not expired
-- Some reverse proxies (nginx, Traefik) need WebSocket upgrade headers configured — see [HA reverse proxy docs](https://www.home-assistant.io/docs/configuration/remote/)
-- Try disabling the remote URL and using only local to isolate the problem
-
----
-
-## Sensors not updating
-
-### Entities never appear in HA
-
-1. Confirm the token in **Preferences → Sensors → Remote API Access Token** is correct.
-2. Generate a new token in HA (Profile → Security → Long-lived access tokens) and update it in Preferences.
-3. Check the Error Log for `401 Unauthorized` — this always means a bad token.
-4. Make sure the app can reach the HA REST API: open `http://your-ha-url:8123/api/` in a browser — you should see `{"message": "API running."}`.
-
-### Sensors appear but stop updating
-
-- Restart the app.
-- Check the report interval in Preferences → Sensors (15-minute interval looks like no updates).
-- If Power Saver Mode is on, updates slow down on battery. Plug in or disable it.
-- Look for `sensor delivery queue` or `flushSensorQueue` errors in the log.
-
-### Active App / Mic / Camera show nothing (macOS)
-
-macOS requires explicit privacy permissions:
-
-- **Accessibility** (for active app): System Settings → Privacy & Security → Accessibility → enable Home Assistant Desktop
-- **Microphone** (for mic sensor): System Settings → Privacy & Security → Microphone → enable Home Assistant Desktop
-
-After granting permissions, restart the app.
-
-### DND sensor always shows `off` (Windows)
-
-The app reads Focus Assist state via PowerShell. On some Windows 11 builds, Focus Assist was replaced by "Do Not Disturb" — the detection method is the same, but the registry path changed. Open an issue if this affects you; include your Windows 11 version.
-
----
-
-## App closes itself / crashes
-
-### Out of memory crash (older versions)
-
-Versions before 1.0.26 had a memory leak caused by undrained HTTP response bodies in the sensor reporting loop. Upgrade to the latest release to fix this.
-
-### macOS EXC_BREAKPOINT crash (Tahoe beta)
-
-macOS 26 (Tahoe) is an unreleased developer beta. Electron 40 has not been validated against it. This is an upstream compatibility issue — nothing the app can fix until Electron supports the new OS. Stay on macOS 15 Sequoia for stable operation.
-
----
-
-## Windows-specific
-
-### PowerShell windows flashing on screen
-
-Fixed in v1.0.27. All PowerShell calls now use `windowsHide: true`. Upgrade to the latest release.
-
-### App not found in system tray after startup
-
-The app minimizes to tray rather than the taskbar. Look for the house icon in the notification area (expand the hidden icons chevron). Right-click → Show App.
-
-### "Windows protected your PC" on install
-
-The installer is not code-signed. Click **More info → Run anyway**. The source code is on GitHub and fully auditable.
-
----
-
-## macOS-specific
-
-### "App is damaged" error
-
-```sh
-xattr -d com.apple.quarantine "/Applications/Home Assistant Desktop.app"
-```
-
-Run this once in Terminal after dragging the app to Applications.
-
-### TouchID prompt never appears
-
-- The device must have Touch ID or Apple Watch unlock enabled
-- Go to System Settings → Privacy & Security → Accessibility and ensure the app is listed and checked
-
----
-
-## Linux-specific
-
-### App won't launch on Wayland
-
-The app enables Wayland natively via `ozone-platform-hint=auto`. If it still fails, try forcing XWayland as a workaround:
-
-```sh
-ELECTRON_OZONE_PLATFORM_HINT=x11 home-assistant-desktop
-```
-
-### Tray icon missing (GNOME)
-
-GNOME does not show tray icons by default. Install the **AppIndicator and KStatusNotifierItem Support** extension from [extensions.gnome.org](https://extensions.gnome.org/extension/615/appindicator-support/).
-
-### Sensors not working on Linux
-
-Active App, DND, Mic, and Camera sensors are not available on Linux (no cross-distro API). CPU, RAM, battery, uptime, and status sensors work on all Linux systems.
-
----
-
-## Resetting the app completely
-
-1. Quit the app via Tray → Quit
-2. Delete the user data directory:
-
-| OS | Path |
+| Message | Meaning and fix |
 |---|---|
-| Windows | `%APPDATA%\home-assistant-desktop` |
-| macOS | `~/Library/Application Support/home-assistant-desktop` |
-| Linux | `~/.config/home-assistant-desktop` |
+| Invalid address | The URL must start with `http://` or `https://` and contain a host name. The wizard adds `http://` automatically when the scheme is missing. |
+| The server did not answer in time | No answer within 7 seconds. Check the address, the port, Wi-Fi/VPN and that Home Assistant is running. |
+| TLS certificate error | The certificate is invalid, expired or self-signed. Use a trusted certificate or `http://` on the local network. |
+| This host name cannot be resolved | Wrong spelling, or the name (for example `homeassistant.local`) is not announced on your network. Try the IP address. |
+| The connection was refused | Something answered but refused the connection. Check the port and that Home Assistant accepts external connections. |
+| Network error | Anything else: proxy, firewall, DNS or interface problem. |
 
-3. Relaunch — the setup wizard appears again.
+An HTTP answer below 500 counts as reachable. A 401 or 403 answer is reported as reachable with **Login required**: that is normal for a fresh Home Assistant without a token, and the login page will load in the dashboard.
+
+### The token is rejected
+
+The status card shows **API not authenticated**, and the log contains `Home Assistant rejected the access token` or `Home Assistant rejected the access token (HTTP 401)`.
+
+- The token was deleted in Home Assistant, or belongs to another user or another server.
+- Create a new token in your profile → **Security** → **Long-lived access tokens**, then paste it in **Preferences → Sensors → Replace token** and save.
+- A token works on one Home Assistant instance only. If you use several servers, keep in mind that the token is shared by all profiles.
+
+### The dashboard is blank or shows an error page
+
+- Reload it: tray menu → **Reload dashboard**, or **Preferences → Appearance → Reload dashboard**.
+- Remove broken CSS: **Preferences → Appearance**, clear **Custom CSS**, save, then reload. A bad CSS rule usually does not blank the page, but it can hide elements.
+- Check that the startup page exists: an empty **Startup page** opens the default dashboard.
+- On a brand-new server, Home Assistant may show its onboarding page; finish it in the browser first.
 
 ---
 
-## Filing a bug report
+## Smart Connect behaviour
 
-Please include:
+| Symptom | Explanation |
+|---|---|
+| Stays on Remote at home | Local was tested first and did not answer. Check the local URL, the port and that the phone/computer is on the same network (guest Wi-Fi blocks local access). |
+| Takes up to 2 minutes to go back to Local | Normal: Local ↔ Remote changes are rate-limited to one every 120 seconds. |
+| Switches back and forth | The cooldown should prevent this. If it still happens, check the logs for `Smart Connect switched to` lines and fix the unstable address. |
+| Always Remote | **Prefer the remote address** is on for the active server. Turn it off. |
+| No failover at all | **Smart Connect** is off in the server settings: the app uses the local URL whenever one is set. |
 
-- App version (shown at the bottom of the Preferences sidebar)
-- OS name and version
-- Exported error log (Preferences → Advanced → Export Logs)
-- Steps to reproduce
-- Expected vs actual behavior
+Other settings that trigger an immediate re-check when saved: editing the local or remote URL, toggling Smart Connect or Prefer remote, and switching the active server.
 
-[Open an issue →](https://github.com/nexos20lv/Home-Assistant-Desktop/issues/new)
+---
+
+## Sensors do not appear in Home Assistant
+
+Check in this order:
+
+1. **Is a token saved?** The status card must not show **No token**. Without a token, nothing is sent and nothing is queued.
+2. **Which entity names?** Entities are built from your computer hostname: `sensor.<hostname>_desktop_cpu_usage`. For a PC named `My-PC`, look for `sensor.my_pc_desktop_cpu_usage` (see [Sensors](Sensors) for the cleaning rules).
+3. **Are the matching toggles on?** **Active application**, **Media activity** (with **Microphone in use** and **Camera in use**) and **Do Not Disturb** control their own entities. `sensor.<host>_desktop_battery` only exists on a device with a battery.
+4. **Platform limits.** Active application needs Windows or macOS. Microphone, camera and Do Not Disturb are Windows only; on macOS and Linux these entities stay `off`.
+5. **Look at the logs**: `Sensor delivery failed, queued for retry` means the reports are waiting in the queue (the status card shows `N queued events`); `Home Assistant rejected the access token (HTTP 401)` means the token must be replaced.
+6. **Wait for the interval.** The default interval is one minute; after 15 minutes idle it slows to one report every 5 minutes, and to one every 15 minutes with **Power saver** on battery.
+
+Queued reports are kept in memory only: quitting the app loses them. The latest state is always sent again at the next report.
+
+---
+
+## Token and keychain
+
+The token is stored in the system keychain. If the keychain is unavailable (typical on minimal Linux desktops without a secret service), the app logs `OS keychain unavailable; token saved to a local file` and writes `token.dat` in the configuration folder instead. The setting still works; the token is simply protected by file permissions only.
+
+**Remove** in **Preferences → Sensors** clears the token from both places and takes effect when you click **Save changes**.
+
+---
+
+## Themes and CSS
+
+- **A preset does nothing at first.** Selecting a preset only copies its CSS into the **Custom CSS** box. Click **Save changes**, then **Reload dashboard**.
+- **My custom theme is missing from the list.** The file must end in `.css` and be in the folder opened by **Open themes folder**. Reopen the Preferences window to rescan the folder.
+- **A CSS rule has no effect.** Home Assistant cards often live in shadow DOM: make selectors more specific and add `!important`. `{{...}}` template variables are not supported.
+- **The app windows keep the wrong language.** Language is saved with **Save changes**; the setup wizard has its own language selector at the top right.
+
+---
+
+## Shortcuts and media keys
+
+| Problem | Check |
+|---|---|
+| `Ctrl+Alt+H` does nothing | **Preferences → System → Global shortcut** must be on. If another program already owns the combination, the log shows `Global shortcut Ctrl+Alt+H is unavailable`: disable the other program or accept that the shortcut is unavailable. |
+| Media keys do nothing | A token is required (the log says `Media key ignored: no access token configured` if not). Check the **Media player entity** exists in Home Assistant (`media_player.all` by default) and that the key is not grabbed by another player. Unavailable keys are logged at startup. |
+| Picture-in-picture does not open | Choose **Picture-in-Picture** in the tray menu. It needs a configured local or remote URL; if the dashboard window is not loaded, it shows the startup page. |
+| Launch at startup does nothing | Toggle **Launch at startup**, click **Save changes**. On Linux the desktop environment must allow autostart entries; on macOS the login item may need approval in System Settings → General → Login Items. |
+
+---
+
+## Startup scripts
+
+- A script does not run in Safe Mode: the log shows `Blocked unsafe startup script` for chained commands (`&&`, `||`, `;`, backticks), lines over 200 characters and destructive patterns. The confirmation dialog also appears only when at least one command passed the check.
+- **Skip** in the dialog means nothing runs for this launch.
+- Scripts run once at app start, not when the dashboard reloads, and their output is not captured.
+- There is a limit of 20 lines.
+
+---
+
+## Updates
+
+| Problem | Check |
+|---|---|
+| *Could not check for updates* in Preferences or the tray | The check reads `https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/latest.json`. Check your internet connection, a proxy or firewall blocking `github.com`, and retry later. The log keeps the technical reason (`Update check failed`). |
+| No update is offered, but a newer release exists | The release must be **published** (not a draft) and must contain `latest.json` plus the signed packages, which the release workflow creates. Releases without the signing key do not include them. |
+| *The update could not be installed* | Retry from **Preferences → Advanced → Updates**, or download the installer for your system from the Releases page. On Linux the AppImage and `.deb`/`.rpm` packages update differently: the AppImage replaces itself, while a `.deb`/`.rpm` install may need the new package from the Releases page. |
+| Automatic updates are off or nothing happens at startup | Enable **Preferences → Advanced → Automatic updates** and click **Save changes**. The startup check runs 12 seconds after launch and asks before doing anything. The manual **Check for updates** button always works. |
+| The app does not restart after an update | Start it again from the menu. On Windows the installer closes the app during installation. |
+
+---
+
+## Platform notes
+
+| System | Requirement |
+|---|---|
+| Windows 10 / 11 | Microsoft Edge WebView2 Runtime (preinstalled on Windows 11 and up-to-date Windows 10). |
+| macOS 10.15+ | Built-in WebKit. The active application sensor uses `osascript`; macOS may ask for Automation permission. |
+| Linux | WebKitGTK 4.1, GTK 3 and `libayatana-appindicator` (tray icon). Without the appindicator library the tray icon does not appear; the app still runs. |
+
+On Linux, idle detection needs a desktop session that reports idle time; when it is unavailable, `sensor.<host>_desktop_status` stays `Active`.
+
+---
+
+## Reset the app
+
+**Preferences → Advanced → Reset and disconnect** (or **Reset configuration…** in the tray) asks for confirmation, then:
+
+- deletes `settings.json` and clears the token from the keychain and `token.dat`,
+- closes the dashboard and Preferences windows,
+- opens the setup wizard again.
+
+Your custom `themes/*.css` files are kept. If you want to start completely fresh, also delete the `home-assistant-desktop` folder in your configuration directory.
+
+---
+
+## Still stuck?
+
+Export the logs (**Preferences → Advanced → Logs → Export**) and open an issue on GitHub with: your operating system, the app version (shown in **Advanced → About**), the log file, and what you expected to happen.

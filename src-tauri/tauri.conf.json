@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Home Assistant Desktop",
+  "version": "2.0.0",
+  "identifier": "com.nexos20.hadesktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "category": "Utility",
+    "shortDescription": "Native desktop client for Home Assistant",
+    "longDescription": "A fast, native desktop client for Home Assistant with Smart Connect failover, multi-server profiles and desktop sensors.",
+    "copyright": "Copyright (c) 2026 NeXoS_20",
+    "publisher": "NeXoS_20",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkzMTIwMDYyMTMyRTlCNEYKUldSUG15NFRZZ0FTazlNWWlrM3AwVE5rQVNYSVBtdzYyaHF6aU9vTlJhY2sxdG9EZSthWFgyalMK",
+      "endpoints": [
+        "https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

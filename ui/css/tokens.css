@@ -1,0 +1,92 @@
+/* Design tokens for Home Assistant Desktop. */
+
+:root {
+  color-scheme: light;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-hover: #f1f3f6;
+  --sidebar: #fbfbfc;
+  --border: #e5e7ec;
+  --border-strong: #d3d7df;
+  --text: #14161a;
+  --text-2: #4d5562;
+  --text-3: #8a919e;
+
+  --accent: #0369a1;
+  --accent-2: #0284c7;
+  --accent-soft: #e7f3fb;
+  --accent-border: #b9dcf2;
+  --accent-text: #075985;
+  --on-accent: #ffffff;
+  --switch-on: #0284c7;
+
+  --success: #15803d;
+  --success-soft: #e9f7ee;
+  --success-border: #b8e2c7;
+  --warn: #b45309;
+  --warn-soft: #fdf3e3;
+  --warn-border: #f0d4a6;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --danger-border: #f2c2c2;
+
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14), 0 2px 8px rgba(16, 24, 40, 0.06);
+  --focus: 0 0 0 3px rgba(2, 132, 199, 0.22);
+
+  --brand-1: #0a1526;
+  --brand-2: #0d2238;
+  --brand-3: #0b4a6f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0d10;
+  --surface: #13161a;
+  --surface-2: #171b20;
+  --surface-hover: #1d2229;
+  --sidebar: #0f1216;
+  --border: #242a32;
+  --border-strong: #343c47;
+  --text: #f3f5f7;
+  --text-2: #b2bcc8;
+  --text-3: #7c8794;
+
+  --accent: #38bdf8;
+  --accent-2: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-border: rgba(56, 189, 248, 0.32);
+  --accent-text: #7dd3fc;
+  --on-accent: #06202e;
+  --switch-on: #38bdf8;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.1);
+  --success-border: rgba(74, 222, 128, 0.28);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.1);
+  --warn-border: rgba(251, 191, 36, 0.28);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.1);
+  --danger-border: rgba(248, 113, 113, 0.3);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --focus: 0 0 0 3px rgba(56, 189, 248, 0.3);
+}

@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/ha-core", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+authors = ["NeXoS_20"]
+repository = "https://github.com/nexos20lv/Home-Assistant-Desktop"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
