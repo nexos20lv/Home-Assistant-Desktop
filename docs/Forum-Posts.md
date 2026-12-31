@@ -111,3 +111,44 @@ The Electron runtime is gone (system webview, small native binary), the interfac
 New in 2.0: controller (gamepad) navigation, a cleaner interface, signed automatic updates, and a Windows Do Not Disturb sensor that works on current Windows 11. Your 1.x configuration is imported on first start. Windows, macOS and Linux builds: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
 
 It is a rewrite, so most old bugs are gone with the old code, but I can't claim it is bug-free everywhere. If you find something, open an issue with your OS, the version and the exported log — docs and issue tracker: https://github.com/nexos20lv/Home-Assistant-Desktop
+
+---
+
+## 4. Reply in the existing Home Assistant Community topic
+
+For the topic **“Home Assistant Desktop - A Modern, Glassmorphism Client for Windows, Mac & Linux”** (Share your Projects). Post as a normal reply in that topic. It answers RickyH's two reports from April and announces 2.0 without opening a new topic.
+
+**Reply:**
+
+Hi everyone,
+
+Quick update: **Home Assistant Desktop 2.0 is out**, a complete rewrite in Rust with Tauri v2. Download and full notes: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
+
+@RickyH, two answers to your questions from April:
+
+- **The PC sensors do not appear in the tray menu.** They are reported to Home Assistant as entities named `sensor.<hostname>_desktop_*` and `binary_sensor.<hostname>_desktop_*` (CPU, memory, uptime, battery, status, media, microphone, camera, Do Not Disturb, active app). They need a long-lived access token: paste it in *Preferences → Sensors*. If an entity is still missing, check that its toggle is on in that tab, then look at *Preferences → Advanced → Application log* (failed deliveries are logged there).
+- **Crash when opening the weather radar map or a heavy dashboard.** That was the bundled Chromium engine of 1.x (renderer and GPU memory). 2.0 does not bundle Chromium any more: the dashboard runs in the system webview (WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux). Please install 2.0.0 and tell me if the radar page still crashes. If it does, open an issue with the log exported from *Preferences → Advanced → Logs → Export*.
+
+What changed in 2.0, in short:
+
+- Rust + Tauri v2: one small native binary, no Electron and no Node.js.
+- New setup wizard and Preferences window, light / dark / system theme, 8 languages including Hebrew (RTL).
+- **Automatic updates are back**: signed updates from GitHub Releases, checked 12 s after launch, with a confirmation before installing and restarting. Manual check in *Preferences → Advanced → Updates* and in the tray.
+- Desktop sensors that really report: microphone, camera and Do Not Disturb as binary sensors, plus active app, media status, CPU, memory, uptime, battery and Active / Idle status. Offline reports are queued in memory and retried.
+- Smart Connect: 120 s cooldown between local and remote, *Prefer remote* option, immediate offline handling, live status in the window title and tray, confirmed by an authenticated WebSocket.
+- Multi-server profiles, dashboard zoom, custom CSS presets, Picture-in-Picture, deep links, startup scripts with Safe Mode, and controller (gamepad) navigation for handhelds and TV setups.
+- Your 1.x settings are imported on the first start (URLs, servers, CSS, scripts, sensors, language, window size). The old `config.json` stays on disk as a backup.
+
+Download: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
+
+| System | Requirements | File |
+| --- | --- | --- |
+| Windows 10 / 11 (x64) | Microsoft Edge WebView2 Runtime | `.exe` installer or `.msi` |
+| macOS 11 or later (Apple Silicon) | WKWebView (built in) | `.dmg` (arm64 for now) |
+| Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm` or `.AppImage` |
+
+The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper may warn on first start.
+
+This is a ground-up rewrite, so the bugs tied to the old Electron code are gone with it, but I can't promise it is bug-free on every system and every dashboard. If something breaks, open an issue with your OS, the version shown in *Preferences → Advanced → About*, and the log exported from *Preferences → Advanced → Logs → Export* — that is the fastest way to get it fixed.
+
+Docs: https://github.com/nexos20lv/Home-Assistant-Desktop/tree/main/docs
