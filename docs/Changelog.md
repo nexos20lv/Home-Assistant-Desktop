@@ -4,6 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **SHA256SUMS on every release** — a final `checksums` job in the release workflow downloads every asset, writes `SHA256SUMS` (SHA-256 of each file, `sha256sum` format) and attaches it to the release. `docs/Installation.md` explains how to verify a download on Linux, macOS and Windows.
+
+---
+
 ## [2.0.1] — 2026-12-31
 
 Packaging update with one small Linux change: automatic updates now only run on AppImage copies.

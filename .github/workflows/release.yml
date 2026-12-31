@@ -144,3 +144,44 @@ jobs:
             sleep 15
           done
           gh release upload "${GITHUB_REF_NAME}" dist/*.pkg.tar.zst --clobber
+
+  # After every build job has attached its files: write SHA256SUMS for the whole release.
+  checksums:
+    name: SHA256SUMS
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Compute and attach SHA256SUMS
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          REPO="${GITHUB_REPOSITORY}"
+          mkdir -p dist
+          # Find the release by tag (works for drafts too).
+          RID="$(gh api "repos/${REPO}/releases?per_page=100" --paginate \
+            --jq "[.[] | select(.tag_name == \"${TAG}\") | .id][0]")"
+          if [ -z "${RID}" ] || [ "${RID}" = "null" ]; then
+            echo "No release found for ${TAG}" >&2
+            exit 1
+          fi
+          # Download every asset of the release, except an older SHA256SUMS.
+          gh api "repos/${REPO}/releases/${RID}/assets" --paginate --jq '.[] | "\(.id) \(.name)"' | tr -d '\r' |
+            while read -r ID NAME; do
+              [ "${NAME}" = "SHA256SUMS" ] && continue
+              gh api -H "Accept: application/octet-stream" "repos/${REPO}/releases/assets/${ID}" > "dist/${NAME}"
+            done
+          rm -f dist/SHA256SUMS
+          # Normalise to "<hash>  <name>" (sha256sum prints "*" for binary mode on some systems).
+          ( cd dist && sha256sum -- * | sed 's#^\([0-9a-f]\{64\}\) [ *]\./#\1  #' | sort -k2 > SHA256SUMS )
+          cat dist/SHA256SUMS
+          # Replace an existing SHA256SUMS asset when the workflow runs again.
+          OLD_ID="$(gh api "repos/${REPO}/releases/${RID}/assets" --paginate \
+            --jq '[.[] | select(.name == "SHA256SUMS") | .id][0]')"
+          if [ -n "${OLD_ID}" ] && [ "${OLD_ID}" != "null" ]; then
+            gh api -X DELETE "repos/${REPO}/releases/assets/${OLD_ID}" > /dev/null
+          fi
+          gh api -X POST "https://uploads.github.com/repos/${REPO}/releases/${RID}/assets?name=SHA256SUMS" \
+            -H "Content-Type: text/plain" --input dist/SHA256SUMS --jq '"uploaded " + .name'

@@ -80,6 +80,8 @@ Download the latest build for your system from the [Releases page](https://githu
 
 The app is not yet signed with a paid certificate. On Windows, SmartScreen may ask you to confirm the first launch; on macOS, right-click the app and choose *Open* the first time.
 
+Each release also includes `SHA256SUMS`, with the SHA-256 hash of every file. See [Verify a download](docs/Installation.md#verify-a-download) for the commands on Linux, macOS and Windows.
+
 ## Quick start
 
 1. Launch the app. The setup wizard opens on first run.

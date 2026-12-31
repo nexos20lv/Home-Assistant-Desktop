@@ -46,6 +46,38 @@ Prebuilt packages are attached to each release on the GitHub Releases page:
 
 The Arch package is built by `packaging/arch/build-pkg.sh`. The built-in updater only replaces AppImage copies: for `.deb`, `.rpm` and Arch packages, install the new package over the old one (the app shows this in *Check for updates*).
 
+## Verify a download
+
+Every release includes a `SHA256SUMS` file. It lists the SHA-256 hash of every other file of the release, one per line (`<hash>  <file name>`). Download it next to the file you downloaded, then check the hash.
+
+**Linux:**
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+**macOS:**
+
+```bash
+shasum -a 256 -c SHA256SUMS 2>/dev/null | grep -v ': FAILED open or read'
+```
+
+Or check one file and compare the printed hash with its line in `SHA256SUMS`:
+
+```bash
+shasum -a 256 Home.Assistant.Desktop_2.0.1_aarch64.dmg
+```
+
+**Windows (PowerShell):**
+
+```powershell
+Get-FileHash .\Home.Assistant.Desktop_2.0.1_x64-setup.exe -Algorithm SHA256
+```
+
+Or with Command Prompt: `certutil -hashfile Home.Assistant.Desktop_2.0.1_x64-setup.exe SHA256`.
+
+A line ends with `OK` (`sha256sum`/`shasum`) or the printed hash is equal to the line in `SHA256SUMS` when the download is intact. If a hash differs, do not run the file: download it again, and open an issue if the hash still differs.
+
 ## First start
 
 On the first start, the setup wizard opens. It has three steps:
