@@ -1,0 +1,33 @@
+# Maintainer: NeXoS_20 <nexos20@users.noreply.github.com>
+#
+# Binary package for the AUR: it does not compile the app. It downloads the
+# Arch package built by the release workflow
+# (home-assistant-desktop-<version>-1-x86_64.pkg.tar.zst) from the GitHub
+# release and installs its files. The SHA256 hash is the one published in the
+# SHA256SUMS file attached to the same release.
+
+pkgname=home-assistant-desktop-bin
+_pkgname=home-assistant-desktop
+pkgver=2.0.1
+pkgrel=1
+pkgdesc='Native desktop client for Home Assistant (Rust + Tauri)'
+arch=('x86_64')
+url='https://github.com/nexos20lv/Home-Assistant-Desktop'
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsoup3' 'libayatana-appindicator' 'hicolor-icon-theme')
+makedepends=('libarchive') # bsdtar, used to unpack the release package
+provides=("${_pkgname}=${pkgver}")
+conflicts=("${_pkgname}")
+options=('!strip' '!debug')
+_archive="${_pkgname}-${pkgver}-1-x86_64.pkg.tar.zst"
+source=("${_archive}::https://github.com/nexos20lv/Home-Assistant-Desktop/releases/download/v${pkgver}/${_archive}")
+sha256sums=('07263b362084a504f2d4f8f1f2eec4c1fdffc2819720b6668fc17e58233858f0')
+noextract=("${_archive}")
+
+package() {
+  # The release package already holds usr/bin/home-assistant-desktop,
+  # usr/share/applications/home-assistant-desktop.desktop,
+  # usr/share/icons/hicolor/*/apps/home-assistant-desktop.png and the license:
+  # install them as they are.
+  bsdtar -xf "${srcdir}/${_archive}" -C "${pkgdir}" usr
+}

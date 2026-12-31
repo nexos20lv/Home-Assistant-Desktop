@@ -1,0 +1,22 @@
+pkgbase = home-assistant-desktop-bin
+	pkgdesc = Native desktop client for Home Assistant (Rust + Tauri)
+	pkgver = 2.0.1
+	pkgrel = 1
+	url = https://github.com/nexos20lv/Home-Assistant-Desktop
+	arch = x86_64
+	license = MIT
+	makedepends = libarchive
+	depends = gtk3
+	depends = webkit2gtk-4.1
+	depends = libsoup3
+	depends = libayatana-appindicator
+	depends = hicolor-icon-theme
+	provides = home-assistant-desktop=2.0.1
+	conflicts = home-assistant-desktop
+	noextract = home-assistant-desktop-2.0.1-1-x86_64.pkg.tar.zst
+	options = !strip
+	options = !debug
+	source = home-assistant-desktop-2.0.1-1-x86_64.pkg.tar.zst::https://github.com/nexos20lv/Home-Assistant-Desktop/releases/download/v2.0.1/home-assistant-desktop-2.0.1-1-x86_64.pkg.tar.zst
+	sha256sums = 07263b362084a504f2d4f8f1f2eec4c1fdffc2819720b6668fc17e58233858f0
+
+pkgname = home-assistant-desktop-bin
