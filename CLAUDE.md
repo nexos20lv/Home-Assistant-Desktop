@@ -33,7 +33,7 @@ src-tauri/                 Tauri shell: binary `home-assistant-desktop`
   src/main.rs              thin entry point
   src/state.rs             AppState, NetStatus, shared handles
   src/tasks.rs             background loops: Smart Connect, WebSocket, sensors, queue
-  src/commands.rs          18 IPC commands (get_bootstrap, save_settings, check_now, ...)
+  src/commands.rs          20 IPC commands (get_bootstrap, save_settings, check_now, check_update, ...)
   src/windows.rs           main / setup / preferences / PiP windows, navigation guard, title
   src/tray.rs              tray icon, menu and events
   src/update.rs            updater plugin: startup/manual check, prompt, install, restart
