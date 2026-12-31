@@ -86,15 +86,31 @@ jobs:
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', github.run_number) }}
           releaseName: "Home Assistant Desktop __VERSION__"
           releaseBody: |
-            See [docs/Changelog.md](docs/Changelog.md) for the changes in this version.
+            Home Assistant Desktop __VERSION__ — native desktop client for Home Assistant, written in Rust + Tauri v2.
 
-            | System | Files |
-            |---|---|
-            | Windows | `.msi` or `.exe` (NSIS) installer |
-            | macOS | `.dmg` (10.15+) |
-            | Linux | `.deb`, `.rpm` or `.AppImage` |
+            See [docs/Changelog.md](docs/Changelog.md) for the full list of changes in this version.
+
+            ## Installation
+
+            | System | Requirements | File |
+            | --- | --- | --- |
+            | Windows 10 / 11 (x64) | Microsoft Edge WebView2 Runtime | `.exe` installer or `.msi` |
+            | macOS 10.15+ | WKWebView (built in) | `.dmg` |
+            | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm` or `.AppImage` |
+
+            - **Windows:** run the installer. If SmartScreen shows a warning, choose **More info → Run anyway**.
+            - **macOS:** open the `.dmg` and drag the app to Applications. The first time, use right-click → **Open** if Gatekeeper blocks it.
+            - **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1`, then `sudo apt install ./home-assistant-desktop___VERSION___amd64.deb`, or run the AppImage (`chmod +x`).
 
             The app is not code-signed yet: on Windows confirm the SmartScreen prompt, on macOS right-click the app and choose Open the first time.
+
+            ## Automatic updates
+
+            Installed copies check GitHub Releases 12 s after launch (when **Automatic updates** is on) and ask before installing. Manual check: *Preferences → Advanced → Updates* or *Check for updates…* in the tray. Update packages are signed and verified before installation.
+
+            ## Feedback
+
+            Found a problem? Open an issue with your OS, the version from *Preferences → Advanced → About*, and the log exported from *Preferences → Advanced → Logs → Export*.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
