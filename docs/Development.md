@@ -345,7 +345,7 @@ npx @tauri-apps/cli@2 build
 
 Release profile (`Cargo.toml`): `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
 
-Release builds are produced in CI by `.github/workflows/release.yml`: the `test` job runs `cargo test -p ha-core`, then the `build` job runs `tauri-apps/tauri-action` on Windows, macOS and Ubuntu 22.04 and attaches the bundles, the signed updater packages and `latest.json` to a draft GitHub release when a `v*` tag is pushed (or the workflow is started manually). Signing requires the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and, if the key has a password, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the matching public key is `plugins.updater.pubkey` in `tauri.conf.json`. A local copy of the generated key is in `.secrets/` (gitignored, never commit it). The updater only sees published releases.
+Release builds are produced in CI by `.github/workflows/release.yml`: the `test` job runs `cargo test -p ha-core`, then the `build` job runs `tauri-apps/tauri-action` on Windows, macOS (Apple Silicon on `macos-latest` and Intel x64 on `macos-15-intel`) and Ubuntu 22.04 and attaches the bundles, the signed updater packages and `latest.json` to a draft GitHub release when a `v*` tag is pushed (or the workflow is started manually). Signing requires the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and, if the key has a password, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the matching public key is `plugins.updater.pubkey` in `tauri.conf.json`. A local copy of the generated key is in `.secrets/` (gitignored, never commit it). The updater only sees published releases.
 
 ### Application icon
 
