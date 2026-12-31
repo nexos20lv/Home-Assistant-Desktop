@@ -71,6 +71,12 @@ pub struct AppState {
     pub pending_deep_link: Mutex<Option<String>>,
     /// Result of the last update check (see `update.rs`).
     pub update: Mutex<crate::update::UpdateCheck>,
+    /// Cooldowns for entity state-change notifications.
+    pub notify_cooldowns: Mutex<ha_core::notify::Cooldowns>,
+    /// Persistent notifications already seen (prevents duplicates on reconnect).
+    pub persistent_seen: Mutex<ha_core::notify::SeenNotifications>,
+    /// Recent desktop notifications listed in the tray menu.
+    pub notifications: Mutex<std::collections::VecDeque<crate::notifications::RecentNotification>>,
 }
 
 impl AppState {
@@ -100,6 +106,9 @@ impl AppState {
             version,
             pending_deep_link: Mutex::new(None),
             update,
+            notify_cooldowns: Mutex::new(ha_core::notify::Cooldowns::default()),
+            persistent_seen: Mutex::new(ha_core::notify::SeenNotifications::default()),
+            notifications: Mutex::new(std::collections::VecDeque::new()),
         }
     }
 

@@ -8,6 +8,7 @@
 pub mod config;
 pub mod ha;
 pub mod logs;
+pub mod notify;
 pub mod paths;
 pub mod platform;
 pub mod queue;

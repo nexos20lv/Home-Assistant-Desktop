@@ -4,6 +4,7 @@
 //! WebKitGTK). All application logic lives in Rust (`ha-core` + this crate).
 
 pub mod commands;
+pub mod notifications;
 pub mod state;
 pub mod tasks;
 pub mod themes;
@@ -312,6 +313,9 @@ pub fn reset_config(app: &AppHandle) {
     *state.token.write().unwrap_or_else(|e| e.into_inner()) = None;
     *state.settings.write().unwrap_or_else(|e| e.into_inner()) = Settings::default();
     state.smart.lock().unwrap_or_else(|e| e.into_inner()).reset();
+    *state.notifications.lock().unwrap_or_else(|e| e.into_inner()) = std::collections::VecDeque::new();
+    state.notify_cooldowns.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    state.persistent_seen.lock().unwrap_or_else(|e| e.into_inner()).reset();
     state.set_status(NetStatus::offline(String::new()));
     *state.last_report.lock().unwrap_or_else(|e| e.into_inner()) = None;
     state.queue.lock().unwrap_or_else(|e| e.into_inner()).take_due(
@@ -388,6 +392,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)

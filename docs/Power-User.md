@@ -45,6 +45,9 @@ The file is written by the app, in camelCase. Close the app before editing it by
 | `powerSaverMode` | `false` | Slow down sensor reports on battery |
 | `autoLaunch` | `false` | Launch at login |
 | `autoUpdate` | `true` | Check GitHub Releases at startup and ask before installing an update |
+| `desktopNotifications` | `true` | Desktop notifications (system toast + tray submenu) |
+| `notifyPersistent` | `true` | Notify new Home Assistant persistent notifications |
+| `notifyEntities` | `""` | Comma-separated entity ids whose state changes notify (up to 20) |
 | `gamepadNavigation` | `true` | Controller (gamepad) navigation in the dashboard window |
 | `globalShortcut` | `false` | Enable the global Ctrl+Alt+H shortcut (on when chosen in Preferences) |
 | `mediaPlayerEntity` | `media_player.all` | Entity that receives media key commands |

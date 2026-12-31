@@ -125,7 +125,7 @@
     "prefs.sensors.interval15": "Every 15 minutes",
     "prefs.sensors.powerSaver": "Power saver",
     "prefs.sensors.powerSaverHelp": "Send less often when the computer is idle or on battery. Status stays accurate.",
-    "prefs.sensors.footNote": "Microphone, camera and Do Not Disturb are binary_sensor entities; media activity is a sensor entity. Sensor availability depends on your platform: microphone, camera and Do Not Disturb are Windows only.",
+    "prefs.sensors.footNote": "Microphone, camera and Do Not Disturb are binary_sensor entities; media activity is a sensor entity. Coverage depends on your desktop: Windows reports all of them; macOS reports the active application; Linux reports the active application on X11 and Hyprland, Do Not Disturb on GNOME, and microphone and camera use from running applications.",
     "prefs.appearance.title": "Appearance",
     "prefs.appearance.desc": "Theme, language, scale and dashboard customisation.",
     "prefs.appearance.sectionInterface": "Interface",
@@ -230,7 +230,14 @@
     "prefs.advanced.updatesFoot": "Updates are downloaded from the GitHub releases page and verified with a signed key before installation. Your settings are kept.",
     "toast.updateInstalled": "Update installed. Restarting…",
     "prefs.system.controller": "Controller navigation",
-    "prefs.system.controllerHelp": "Use a gamepad in the dashboard: D-pad or left stick moves the highlight, A selects (hold for more info), B goes back, LB/RB switch views. Active only while the window is focused."
+    "prefs.system.controllerHelp": "Use a gamepad in the dashboard: D-pad or left stick moves the highlight, A selects (hold for more info), B goes back, LB/RB switch views. Active only while the window is focused.",
+    "prefs.sensors.sectionNotifications": "Notifications",
+    "prefs.sensors.notifications": "Desktop notifications",
+    "prefs.sensors.notificationsHelp": "Show a system notification and add an entry to the tray menu when Home Assistant sends new events.",
+    "prefs.sensors.notificationsPersistent": "Home Assistant notifications",
+    "prefs.sensors.notificationsPersistentHelp": "Notify when Home Assistant creates a persistent notification (for example from an automation that calls persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Entity state changes",
+    "prefs.sensors.notificationsEntitiesHelp": "Entity ids separated by commas or new lines. A notification appears when one of these entities changes state, at most once every 5 seconds per entity. Example: binary_sensor.front_door, alarm_control_panel.home"
   },
   "fr": {
     "app.name": "Home Assistant Desktop",
@@ -358,7 +365,7 @@
     "prefs.sensors.interval15": "Toutes les 15 minutes",
     "prefs.sensors.powerSaver": "Économie d'énergie",
     "prefs.sensors.powerSaverHelp": "Envoie moins souvent quand l'ordinateur est inactif ou sur batterie. L'état reste exact.",
-    "prefs.sensors.footNote": "Le microphone, la caméra et Ne pas déranger sont des entités binary_sensor ; l’activité média est une entité sensor. Leur disponibilité dépend de la plateforme : micro, caméra et Ne pas déranger sont réservés à Windows.",
+    "prefs.sensors.footNote": "Le microphone, la caméra et Ne pas déranger sont des entités binary_sensor ; l'activité média est une entité sensor. La couverture dépend de votre système : Windows rapporte tout ; macOS rapporte l'application active ; Linux rapporte l'application active sous X11 et Hyprland, Ne pas déranger sous GNOME, et l'utilisation du microphone et de la caméra par les applications en cours.",
     "prefs.appearance.title": "Apparence",
     "prefs.appearance.desc": "Thème, langue, zoom et personnalisation du tableau de bord.",
     "prefs.appearance.sectionInterface": "Interface",
@@ -463,7 +470,14 @@
     "prefs.advanced.updatesFoot": "Les mises à jour sont téléchargées depuis la page GitHub Releases et vérifiées avec une clé de signature avant l’installation. Vos paramètres sont conservés.",
     "toast.updateInstalled": "Mise à jour installée. Redémarrage…",
     "prefs.system.controller": "Navigation à la manette",
-    "prefs.system.controllerHelp": "Utilisez une manette dans le tableau de bord : croix ou stick gauche pour déplacer la sélection, A pour valider (maintenir pour plus d’infos), B pour revenir, LB/RB pour changer de vue. Actif seulement quand la fenêtre a le focus."
+    "prefs.system.controllerHelp": "Utilisez une manette dans le tableau de bord : croix ou stick gauche pour déplacer la sélection, A pour valider (maintenir pour plus d’infos), B pour revenir, LB/RB pour changer de vue. Actif seulement quand la fenêtre a le focus.",
+    "prefs.sensors.sectionNotifications": "Notifications",
+    "prefs.sensors.notifications": "Notifications de bureau",
+    "prefs.sensors.notificationsHelp": "Affiche une notification du système et ajoute une entrée au menu du tray quand Home Assistant envoie de nouveaux événements.",
+    "prefs.sensors.notificationsPersistent": "Notifications de Home Assistant",
+    "prefs.sensors.notificationsPersistentHelp": "Notifie quand Home Assistant crée une notification persistante (par exemple depuis une automatisation qui appelle persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Changements d'état d'entités",
+    "prefs.sensors.notificationsEntitiesHelp": "Ids d'entités séparés par des virgules ou des retours à la ligne. Une notification apparaît quand une de ces entités change d'état, au plus une fois toutes les 5 secondes par entité. Exemple : binary_sensor.front_door, alarm_control_panel.home"
   },
   "es": {
     "app.name": "Home Assistant Desktop",
@@ -591,7 +605,7 @@
     "prefs.sensors.interval15": "Cada 15 minutos",
     "prefs.sensors.powerSaver": "Ahorro de energía",
     "prefs.sensors.powerSaverHelp": "Envía con menos frecuencia cuando el ordenador está inactivo o con batería. El estado sigue siendo exacto.",
-    "prefs.sensors.footNote": "Micrófono, cámara y No molestar son entidades binary_sensor; la actividad multimedia es una entidad sensor. Su disponibilidad depende de la plataforma: micrófono, cámara y No molestar son solo para Windows.",
+    "prefs.sensors.footNote": "El micrófono, la cámara y No molestar son entidades binary_sensor; la actividad multimedia es una entidad sensor. La cobertura depende del sistema: Windows lo informa todo; macOS informa la aplicación activa; Linux informa la aplicación activa en X11 y Hyprland, No molestar en GNOME, y el uso del micrófono y la cámara por las aplicaciones en ejecución.",
     "prefs.appearance.title": "Apariencia",
     "prefs.appearance.desc": "Tema, idioma, zoom y personalización del panel.",
     "prefs.appearance.sectionInterface": "Interfaz",
@@ -696,7 +710,14 @@
     "prefs.advanced.updatesFoot": "Las actualizaciones se descargan de la página de versiones de GitHub y se verifican con una clave de firma antes de instalarse. Tus ajustes se conservan.",
     "toast.updateInstalled": "Actualización instalada. Reiniciando…",
     "prefs.system.controller": "Navegación con mando",
-    "prefs.system.controllerHelp": "Usa un mando en el panel: la cruceta o el stick izquierdo mueve la selección, A selecciona (mantén pulsado para más información), B vuelve atrás y LB/RB cambian de vista. Solo actúa cuando la ventana tiene el foco."
+    "prefs.system.controllerHelp": "Usa un mando en el panel: la cruceta o el stick izquierdo mueve la selección, A selecciona (mantén pulsado para más información), B vuelve atrás y LB/RB cambian de vista. Solo actúa cuando la ventana tiene el foco.",
+    "prefs.sensors.sectionNotifications": "Notificaciones",
+    "prefs.sensors.notifications": "Notificaciones de escritorio",
+    "prefs.sensors.notificationsHelp": "Muestra una notificación del sistema y añade una entrada al menú de la bandeja cuando Home Assistant envía eventos nuevos.",
+    "prefs.sensors.notificationsPersistent": "Notificaciones de Home Assistant",
+    "prefs.sensors.notificationsPersistentHelp": "Avisa cuando Home Assistant crea una notificación persistente (por ejemplo desde una automatización que llama a persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Cambios de estado de entidades",
+    "prefs.sensors.notificationsEntitiesHelp": "Ids de entidades separados por comas o saltos de línea. Aparece una notificación cuando una de estas entidades cambia de estado, como máximo una vez cada 5 segundos por entidad. Ejemplo: binary_sensor.front_door, alarm_control_panel.home"
   },
   "de": {
     "app.name": "Home Assistant Desktop",
@@ -824,7 +845,7 @@
     "prefs.sensors.interval15": "Alle 15 Minuten",
     "prefs.sensors.powerSaver": "Energiesparen",
     "prefs.sensors.powerSaverHelp": "Sendet seltener, wenn der Computer inaktiv ist oder im Akkubetrieb läuft. Der Status bleibt korrekt.",
-    "prefs.sensors.footNote": "Mikrofon, Kamera und Nicht stören sind binary_sensor-Entitäten; die Medienaktivität ist eine sensor-Entität. Die Verfügbarkeit hängt von der Plattform ab: Mikrofon, Kamera und Nicht stören gibt es nur unter Windows.",
+    "prefs.sensors.footNote": "Mikrofon, Kamera und Nicht stören sind binary_sensor-Entitäten; Medienaktivität ist eine sensor-Entität. Der Umfang hängt vom System ab: Windows meldet alles; macOS meldet die aktive Anwendung; Linux meldet die aktive Anwendung unter X11 und Hyprland, Nicht stören unter GNOME sowie Mikrofon- und Kameranutzung durch laufende Anwendungen.",
     "prefs.appearance.title": "Darstellung",
     "prefs.appearance.desc": "Design, Sprache, Zoom und Dashboard-Anpassung.",
     "prefs.appearance.sectionInterface": "Oberfläche",
@@ -929,7 +950,14 @@
     "prefs.advanced.updatesFoot": "Updates werden von der GitHub-Release-Seite geladen und vor der Installation mit einem Signaturschlüssel geprüft. Deine Einstellungen bleiben erhalten.",
     "toast.updateInstalled": "Update installiert. Neustart…",
     "prefs.system.controller": "Steuerung per Gamepad",
-    "prefs.system.controllerHelp": "Gamepad im Dashboard: Steuerkreuz oder linker Stick bewegt die Auswahl, A wählt aus (halten für mehr Infos), B geht zurück, LB/RB wechselt die Ansicht. Nur aktiv, wenn das Fenster den Fokus hat."
+    "prefs.system.controllerHelp": "Gamepad im Dashboard: Steuerkreuz oder linker Stick bewegt die Auswahl, A wählt aus (halten für mehr Infos), B geht zurück, LB/RB wechselt die Ansicht. Nur aktiv, wenn das Fenster den Fokus hat.",
+    "prefs.sensors.sectionNotifications": "Benachrichtigungen",
+    "prefs.sensors.notifications": "Desktop-Benachrichtigungen",
+    "prefs.sensors.notificationsHelp": "Zeigt eine Systembenachrichtigung und fügt einen Eintrag im Infobereich-Menü hinzu, wenn Home Assistant neue Ereignisse sendet.",
+    "prefs.sensors.notificationsPersistent": "Home-Assistant-Benachrichtigungen",
+    "prefs.sensors.notificationsPersistentHelp": "Benachrichtigt, wenn Home Assistant eine dauerhafte Benachrichtigung erstellt (zum Beispiel durch eine Automatisierung mit persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Statusänderungen von Entitäten",
+    "prefs.sensors.notificationsEntitiesHelp": "Entitäts-IDs durch Kommas oder Zeilenumbrüche getrennt. Eine Benachrichtigung erscheint, wenn eine dieser Entitäten ihren Status ändert, höchstens einmal alle 5 Sekunden pro Entität. Beispiel: binary_sensor.front_door, alarm_control_panel.home"
   },
   "it": {
     "app.name": "Home Assistant Desktop",
@@ -1057,7 +1085,7 @@
     "prefs.sensors.interval15": "Ogni 15 minuti",
     "prefs.sensors.powerSaver": "Risparmio energetico",
     "prefs.sensors.powerSaverHelp": "Invia meno spesso quando il computer è inattivo o a batteria. Lo stato resta accurato.",
-    "prefs.sensors.footNote": "Microfono, fotocamera e Non disturbare sono entità binary_sensor; l’attività multimediale è un’entità sensor. La disponibilità dipende dalla piattaforma: microfono, fotocamera e Non disturbare sono solo per Windows.",
+    "prefs.sensors.footNote": "Microfono, fotocamera e Non disturbare sono entità binary_sensor; l'attività multimediale è un'entità sensor. La copertura dipende dal sistema: Windows segnala tutto; macOS segnala l'applicazione attiva; Linux segnala l'applicazione attiva su X11 e Hyprland, Non disturbare su GNOME e l'uso di microfono e fotocamera da parte delle applicazioni in esecuzione.",
     "prefs.appearance.title": "Aspetto",
     "prefs.appearance.desc": "Tema, lingua, zoom e personalizzazione della dashboard.",
     "prefs.appearance.sectionInterface": "Interfaccia",
@@ -1162,7 +1190,14 @@
     "prefs.advanced.updatesFoot": "Gli aggiornamenti vengono scaricati dalla pagina delle release GitHub e verificati con una chiave di firma prima dell’installazione. Le impostazioni vengono mantenute.",
     "toast.updateInstalled": "Aggiornamento installato. Riavvio…",
     "prefs.system.controller": "Navigazione con controller",
-    "prefs.system.controllerHelp": "Usa un controller nella dashboard: la croce direzionale o lo stick sinistro sposta la selezione, A conferma (tieni premuto per più informazioni), B torna indietro, LB/RB cambiano vista. Attivo solo con la finestra in primo piano."
+    "prefs.system.controllerHelp": "Usa un controller nella dashboard: la croce direzionale o lo stick sinistro sposta la selezione, A conferma (tieni premuto per più informazioni), B torna indietro, LB/RB cambiano vista. Attivo solo con la finestra in primo piano.",
+    "prefs.sensors.sectionNotifications": "Notifiche",
+    "prefs.sensors.notifications": "Notifiche desktop",
+    "prefs.sensors.notificationsHelp": "Mostra una notifica di sistema e aggiunge una voce al menu dell'area di notifica quando Home Assistant invia nuovi eventi.",
+    "prefs.sensors.notificationsPersistent": "Notifiche di Home Assistant",
+    "prefs.sensors.notificationsPersistentHelp": "Avvisa quando Home Assistant crea una notifica persistente (per esempio da un'automazione che chiama persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Cambi di stato delle entità",
+    "prefs.sensors.notificationsEntitiesHelp": "Id delle entità separati da virgole o a capo. Una notifica compare quando una di queste entità cambia stato, al massimo una volta ogni 5 secondi per entità. Esempio: binary_sensor.front_door, alarm_control_panel.home"
   },
   "pt": {
     "app.name": "Home Assistant Desktop",
@@ -1290,7 +1325,7 @@
     "prefs.sensors.interval15": "A cada 15 minutos",
     "prefs.sensors.powerSaver": "Poupança de energia",
     "prefs.sensors.powerSaverHelp": "Envia com menos frequência quando o computador está inativo ou a bateria. O estado mantém-se exato.",
-    "prefs.sensors.footNote": "Microfone, câmara e Não incomodar são entidades binary_sensor; a atividade multimédia é uma entidade sensor. A disponibilidade depende da plataforma: microfone, câmara e Não incomodar são apenas para Windows.",
+    "prefs.sensors.footNote": "Microfone, câmera e Não perturbar são entidades binary_sensor; a atividade de mídia é uma entidade sensor. A cobertura depende do sistema: o Windows informa tudo; o macOS informa o aplicativo ativo; o Linux informa o aplicativo ativo em X11 e Hyprland, Não perturbar no GNOME e o uso de microfone e câmera pelos aplicativos em execução.",
     "prefs.appearance.title": "Aspeto",
     "prefs.appearance.desc": "Tema, idioma, zoom e personalização do painel.",
     "prefs.appearance.sectionInterface": "Interface",
@@ -1395,7 +1430,14 @@
     "prefs.advanced.updatesFoot": "As atualizações são transferidas da página de versões do GitHub e verificadas com uma chave de assinatura antes da instalação. As suas definições são mantidas.",
     "toast.updateInstalled": "Atualização instalada. A reiniciar…",
     "prefs.system.controller": "Navegação com comando",
-    "prefs.system.controllerHelp": "Use um comando no painel: o direcional ou o stick esquerdo move a seleção, A seleciona (mantenha para mais informação), B volta atrás e LB/RB mudam de vista. Só funciona com a janela em foco."
+    "prefs.system.controllerHelp": "Use um comando no painel: o direcional ou o stick esquerdo move a seleção, A seleciona (mantenha para mais informação), B volta atrás e LB/RB mudam de vista. Só funciona com a janela em foco.",
+    "prefs.sensors.sectionNotifications": "Notificações",
+    "prefs.sensors.notifications": "Notificações de ambiente de trabalho",
+    "prefs.sensors.notificationsHelp": "Mostra uma notificação do sistema e adiciona uma entrada no menu da bandeja quando o Home Assistant envia novos eventos.",
+    "prefs.sensors.notificationsPersistent": "Notificações do Home Assistant",
+    "prefs.sensors.notificationsPersistentHelp": "Notifica quando o Home Assistant cria uma notificação persistente (por exemplo, de uma automação que chama persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "Alterações de estado de entidades",
+    "prefs.sensors.notificationsEntitiesHelp": "Ids de entidades separados por vírgulas ou quebras de linha. Aparece uma notificação quando uma destas entidades muda de estado, no máximo uma vez a cada 5 segundos por entidade. Exemplo: binary_sensor.front_door, alarm_control_panel.home"
   },
   "nl": {
     "app.name": "Home Assistant Desktop",
@@ -1523,7 +1565,7 @@
     "prefs.sensors.interval15": "Elke 15 minuten",
     "prefs.sensors.powerSaver": "Energiebesparing",
     "prefs.sensors.powerSaverHelp": "Stuurt minder vaak wanneer de computer inactief is of op batterij werkt. De status blijft nauwkeurig.",
-    "prefs.sensors.footNote": "Microfoon, camera en Niet storen zijn binary_sensor-entiteiten; media-activiteit is een sensor-entiteit. De beschikbaarheid hangt af van het platform: microfoon, camera en Niet storen zijn alleen voor Windows.",
+    "prefs.sensors.footNote": "Microfoon, camera en Niet storen zijn binary_sensor-entiteiten; media-activiteit is een sensor-entiteit. De dekking hangt af van je systeem: Windows meldt alles; macOS meldt de actieve applicatie; Linux meldt de actieve applicatie op X11 en Hyprland, Niet storen op GNOME en microfoon- en cameragebruik door draaiende applicaties.",
     "prefs.appearance.title": "Weergave",
     "prefs.appearance.desc": "Thema, taal, zoom en dashboardaanpassing.",
     "prefs.appearance.sectionInterface": "Interface",
@@ -1628,7 +1670,14 @@
     "prefs.advanced.updatesFoot": "Updates worden gedownload van de GitHub-releasespagina en vóór installatie geverifieerd met een ondertekeningssleutel. Je instellingen blijven behouden.",
     "toast.updateInstalled": "Update geïnstalleerd. Opnieuw starten…",
     "prefs.system.controller": "Navigatie met controller",
-    "prefs.system.controllerHelp": "Gebruik een controller in het dashboard: D-pad of linker stick verplaatst de selectie, A selecteert (ingedrukt houden voor meer info), B gaat terug, LB/RB wisselen van weergave. Alleen actief als het venster de focus heeft."
+    "prefs.system.controllerHelp": "Gebruik een controller in het dashboard: D-pad of linker stick verplaatst de selectie, A selecteert (ingedrukt houden voor meer info), B gaat terug, LB/RB wisselen van weergave. Alleen actief als het venster de focus heeft.",
+    "prefs.sensors.sectionNotifications": "Meldingen",
+    "prefs.sensors.notifications": "Bureaubladmeldingen",
+    "prefs.sensors.notificationsHelp": "Toont een systeemmelding en voegt een item toe aan het systeemvakmenu wanneer Home Assistant nieuwe gebeurtenissen stuurt.",
+    "prefs.sensors.notificationsPersistent": "Home Assistant-meldingen",
+    "prefs.sensors.notificationsPersistentHelp": "Meldt wanneer Home Assistant een blijvende melding aanmaakt (bijvoorbeeld vanuit een automatisering die persistent_notification.create aanroept).",
+    "prefs.sensors.notificationsEntities": "Statuswijzigingen van entiteiten",
+    "prefs.sensors.notificationsEntitiesHelp": "Entiteit-id's gescheiden door komma's of regeleinden. Er verschijnt een melding wanneer een van deze entiteiten van status verandert, hooguit één keer per 5 seconden per entiteit. Voorbeeld: binary_sensor.front_door, alarm_control_panel.home"
   },
   "he": {
     "app.name": "Home Assistant Desktop",
@@ -1756,7 +1805,7 @@
     "prefs.sensors.interval15": "כל 15 דקות",
     "prefs.sensors.powerSaver": "חיסכון בחשמל",
     "prefs.sensors.powerSaverHelp": "שולח בתדירות נמוכה יותר כשהמחשב לא פעיל או על סוללה. המצב נשאר מדויק.",
-    "prefs.sensors.footNote": "מיקרופון, מצלמה ונא לא להפריע הם ישויות binary_sensor; פעילות מדיה היא ישות sensor. הזמינות תלויה בפלטפורמה: מיקרופון, מצלמה ונא לא להפריע קיימים רק ב-Windows.",
+    "prefs.sensors.footNote": "מיקרופון, מצלמה ו'נא לא להפריע' הם ישויות binary_sensor; פעילות מדיה היא ישות sensor. הכיסוי תלוי במערכת: Windows מדווח הכל; macOS מדווח את היישום הפעיל; Linux מדווח את היישום הפעיל ב-X11 וב-Hyprland, 'נא לא להפריע' ב-GNOME, ושימוש במיקרופון ובמצלמה על ידי יישומים פעילים.",
     "prefs.appearance.title": "מראה",
     "prefs.appearance.desc": "ערכת נושא, שפה, זום והתאמת לוח הבקרה.",
     "prefs.appearance.sectionInterface": "ממשק",
@@ -1861,6 +1910,13 @@
     "prefs.advanced.updatesFoot": "העדכונים מורדים מעמוד המהדורות של GitHub ומאומתים עם מפתח חתימה לפני ההתקנה. ההגדרות שלך נשמרות.",
     "toast.updateInstalled": "העדכון הותקן. מפעיל מחדש…",
     "prefs.system.controller": "ניווט עם בקר",
-    "prefs.system.controllerHelp": "השתמשו בבקר בלוח המחוונים: משטח הכיוונים או הסטיק השמאלי מזיז את הבחירה, A בוחר (החזקה למידע נוסף), B חוזר אחורה, LB/RB מחליפים תצוגה. פעיל רק כשהחלון בפוקוס."
+    "prefs.system.controllerHelp": "השתמשו בבקר בלוח המחוונים: משטח הכיוונים או הסטיק השמאלי מזיז את הבחירה, A בוחר (החזקה למידע נוסף), B חוזר אחורה, LB/RB מחליפים תצוגה. פעיל רק כשהחלון בפוקוס.",
+    "prefs.sensors.sectionNotifications": "התראות",
+    "prefs.sensors.notifications": "התראות שולחן עבודה",
+    "prefs.sensors.notificationsHelp": "מציג התראת מערכת ומוסיף פריט בתפריט המגש כאשר Home Assistant שולח אירועים חדשים.",
+    "prefs.sensors.notificationsPersistent": "התראות Home Assistant",
+    "prefs.sensors.notificationsPersistentHelp": "התראה כאשר Home Assistant יוצר התראה קבועה (לדוגמה מאוטומציה שקוראת ל-persistent_notification.create).",
+    "prefs.sensors.notificationsEntities": "שינויי מצב של ישויות",
+    "prefs.sensors.notificationsEntitiesHelp": "מזהי ישויות מופרדים בפסיקים או בשורות חדשות. התראה מופיעה כאשר אחת מהישויות האלה משנה מצב, לכל היותר פעם ב-5 שניות לכל ישות. דוגמה: binary_sensor.front_door, alarm_control_panel.home"
   }
 }

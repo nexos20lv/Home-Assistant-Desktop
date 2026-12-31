@@ -22,7 +22,7 @@ Pick your language at the top right of the wizard at any time; the whole interfa
 
 - **Dashboard window** — loads your Home Assistant interface directly. The title bar shows your server name and the live connection state: `Local`, `Remote` or `Offline`.
 - **Closing the window** hides it to the tray; Home Assistant Desktop keeps running so sensors and media keys keep working. Use **Quit** in the tray menu to exit completely.
-- **Tray icon** — *Open Home Assistant*, *Preferences…*, *Reload dashboard*, *Picture-in-Picture*, your servers (when you have more than one), *Check connection now*, *Check for updates…*, *Support the project*, *Reset configuration…* and *Quit*.
+- **Tray icon** — *Open Home Assistant*, *Preferences…*, *Reload dashboard*, *Picture-in-Picture*, your servers (when you have more than one), *Notifications* (when notifications were shown: the last 10; click one to open the dashboard, or *Clear notifications*), *Check connection now*, *Check for updates…*, *Support the project*, *Reset configuration…* and *Quit*.
 - **Global shortcut** — `Ctrl+Alt+H` (`Cmd+Alt+H` on macOS) shows or hides the window from any application. You can turn it off in *Preferences → System*.
 - **Media keys** — play/pause, next track and previous track are sent to the media player entity set in *Preferences → Sensors*.
 
@@ -77,11 +77,11 @@ With a token configured, the app creates entities prefixed with your computer's 
 | `sensor.<pc>_desktop_cpu_usage` | `12` (%) |
 | `sensor.<pc>_desktop_memory_usage` | `48` (%) |
 | `sensor.<pc>_desktop_uptime` | `26.50` (hours) |
-| `sensor.<pc>_desktop_active_app` | `Firefox` (Windows and macOS) |
+| `sensor.<pc>_desktop_active_app` | `Firefox` (Windows, macOS; Linux X11 and Hyprland) |
 | `sensor.<pc>_desktop_media_status` | `In Use` / `Idle` |
-| `binary_sensor.<pc>_desktop_microphone` | `on` / `off` (Windows) |
-| `binary_sensor.<pc>_desktop_camera` | `on` / `off` (Windows) |
-| `binary_sensor.<pc>_desktop_dnd` | `on` / `off` (Windows) |
+| `binary_sensor.<pc>_desktop_microphone` | `on` / `off` (Windows, Linux) |
+| `binary_sensor.<pc>_desktop_camera` | `on` / `off` (Windows, Linux) |
+| `binary_sensor.<pc>_desktop_dnd` | `on` / `off` (Windows, GNOME on Linux) |
 | `sensor.<pc>_desktop_battery` | `87` (%) — when a battery exists |
 
 Example automation — pause the TV when a call starts on your computer:
@@ -181,3 +181,15 @@ A connected gamepad can drive the dashboard window, which is useful on handheld 
 | View | Toggle full screen |
 
 The highlight moves between visible, clickable items: cards, buttons, links, tabs and fields. Navigation only reacts while the dashboard window has the focus.
+
+## 15. Desktop notifications
+
+Home Assistant Desktop can notify you when Home Assistant sends something new. A system notification appears and an entry is added to the tray menu under **Notifications**. Both need an access token (the WebSocket connection uses it).
+
+In *Preferences → Sensors → Notifications*:
+
+- **Desktop notifications** — the master switch (on by default).
+- **Home Assistant notifications** — notify when Home Assistant creates a persistent notification (for example from an automation that calls `persistent_notification.create`).
+- **Entity state changes** — type the entity ids to watch, separated by commas or new lines, for example `binary_sensor.front_door, alarm_control_panel.home`. A notification appears when one of them changes state (at most one every 5 seconds per entity).
+
+Notifications that already existed before the app started are not shown again. The tray submenu keeps the last 10 notifications; click one to open the dashboard, or choose **Clear notifications**. Full details: [docs/Notifications.md](docs/Notifications.md).

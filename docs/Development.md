@@ -30,6 +30,7 @@ crates/ha-core/             Pure logic, no GUI dependencies, unit-tested
   src/platform.rs           CPU/RAM/uptime, idle time, battery, active app, mic/camera, DND
   src/queue.rs              Retry queue for sensor reports (FIFO, max 1000, backoff)
   src/logs.rs               In-memory log ring buffer (300 entries) and text export
+  src/notify.rs             Desktop notification rules: watched entities, persistent notifications, dedupe, cooldowns
   src/scripts.rs            Startup script parsing and Safe Mode command checks
   src/secrets.rs            Token storage (keychain + fallback file) and masked hint
   src/paths.rs              Config folder, settings.json, legacy config.json, token.dat, themes/
@@ -46,6 +47,7 @@ src-tauri/                  Tauri v2 application crate "ha-desktop"
   src/windows.rs            Main, setup, preferences and PiP windows; navigation guard; titles; injected CSS and controller script
   src/tray.rs               Tray icon and menu
   src/update.rs             Updater plugin: startup and manual checks, prompt, install, restart
+  src/notifications.rs      System notifications (tauri-plugin-notification) and the recent list shown in the tray
   src/themes.rs             Built-in CSS presets (embedded) and user themes from themes/
 ui/                         Frontend embedded in the binary (frontendDist)
   index.html                Setup wizard (3 steps)
@@ -78,7 +80,8 @@ Everything that is not UI or platform glue lives here. The crate has no Tauri, G
 | `urls` | `normalize_url`, `is_valid_http_url`, `origin_of`, `startup_url(base, path)`, `websocket_url` (`http→ws`, `https→wss`, `/api/websocket`), `deep_link_target` (maps `ha-desktop://…` onto the active server origin, rejects other origins and path traversal), `is_external_url_allowed` (http/https/mailto only). |
 | `smart_connect` | Pure `desired_target()` decision table and the `SmartConnect` state machine that applies the cooldown. |
 | `ha` | `build_client()` (rustls, user agent `HomeAssistantDesktop/<version>`), `check_connection()` (`GET /api/` with 7 s timeout; reachable when the status is 200–499; `authRequired` when 401/403), `post_state()` (`POST /api/states/<entity_id>`), `call_service()` (`POST /api/services/<domain>/<service>`). `ApiError` tells retryable errors (network, 5xx, 429) from permanent ones. |
-| `ws` | `ws_session()`: connects to `/api/websocket`, sends the auth message, reports `Connected`, `Authenticated`, `AuthInvalid`, `Disconnected(reason)`; pings every 25 s and gives up after 45 s of silence. It does not subscribe to events. |
+| `ws` | `ws_session(url, token, options, on_event)`: connects to `/api/websocket`, sends the auth message, reports `Connected`, `Authenticated`, `AuthInvalid`, `Disconnected(reason)`; pings every 25 s and gives up after 45 s of silence. With `WsOptions` it subscribes to `persistent_notifications_updated` (id 1, plus `persistent_notification/get` id 2, read again after each update) and `state_changed` (id 3), and forwards `WsEvent::Event` and `WsEvent::Result`. |
+| `notify` | Desktop notification rules: `parse_entity_list` (valid ids, dedupe, max 20), `state_change_notification`, `parse_persistent_notifications`, `SeenNotifications` (seed on first read), `Cooldowns` (5 s per entity). |
 | `sensors` | `build_reports(snapshot, settings)` returns the list of entity states to POST; `effective_interval()` computes the reporting period. |
 | `platform` | `Metrics` (CPU, memory), `hostname`, `idle_seconds`, `battery_info`, `active_app`, `media_in_use`, `dnd_active`, `collect_snapshot`. Platform-specific functions are selected with `cfg(windows)`, `cfg(target_os = "macos")` and `cfg(not(...))`; see below. |
 | `queue` | `DeliveryQueue`: FIFO of failed sensor reports, capacity `MAX_QUEUE = 1000` (oldest dropped), `take_due` / `requeue`, exponential `backoff(attempts) = min(5 s × 2^attempts, 300 s)`. |
@@ -206,7 +209,7 @@ Events:
 }
 ```
 
-`Settings` fields: `haUrl`, `remoteUrl`, `useRemote` (default `false`), `smartConnectEnabled` (`true`), `startupPath`, `servers[{ id, name, localUrl, remoteUrl, useRemote, smartConnect }]`, `activeServerId`, `displayScale` (100, 50–200), `customCss`, `startupScripts`, `startupScriptsSafeMode` (`true`), `reportMedia` (`true`), `reportDnd` (`true`), `reportMic` (`true`), `reportCamera` (`true`), `reportActiveApp` (`true`), `sensorIntervalMinutes` (1, 5 or 15; default 1), `powerSaverMode` (`false`), `autoLaunch` (`false`), `autoUpdate` (`true`), `gamepadNavigation` (`true`), `globalShortcut` (`false`), `mediaPlayerEntity` (`media_player.all`), `theme` (`system`, `light` or `dark`), `language` (`""` = follow system), `window { width, height, x, y, maximized }`, `installId`.
+`Settings` fields: `haUrl`, `remoteUrl`, `useRemote` (default `false`), `smartConnectEnabled` (`true`), `startupPath`, `servers[{ id, name, localUrl, remoteUrl, useRemote, smartConnect }]`, `activeServerId`, `displayScale` (100, 50–200), `customCss`, `startupScripts`, `startupScriptsSafeMode` (`true`), `reportMedia` (`true`), `reportDnd` (`true`), `reportMic` (`true`), `reportCamera` (`true`), `reportActiveApp` (`true`), `sensorIntervalMinutes` (1, 5 or 15; default 1), `powerSaverMode` (`false`), `autoLaunch` (`false`), `autoUpdate` (`true`), `desktopNotifications` (`true`), `notifyPersistent` (`true`), `notifyEntities` (`""`, normalised to `"a.b, c.d"`), `gamepadNavigation` (`true`), `globalShortcut` (`false`), `mediaPlayerEntity` (`media_player.all`), `theme` (`system`, `light` or `dark`), `language` (`""` = follow system), `window { width, height, x, y, maximized }`, `installId`.
 
 When the app has a single server, `normalize()` creates a "Home" profile automatically; with more than one, `haUrl`/`remoteUrl`/`useRemote`/`smartConnectEnabled` mirror the active profile.
 
@@ -297,7 +300,7 @@ The mock keeps settings, token, logs, themes and status in memory and answers `g
 ## Testing and checks
 
 ```bash
-cargo test -p ha-core       # 50 unit tests (config, urls, smart_connect, ha, ws, sensors, queue, scripts, secrets, logs, platform)
+cargo test -p ha-core       # 62 unit tests (config, urls, smart_connect, ha, ws, sensors, queue, scripts, secrets, logs, platform, notify)
 cargo check -p ha-desktop   # type-check the Tauri shell and its dependencies
 cargo build -p ha-desktop   # link the debug binary: target/debug/home-assistant-desktop
 ```

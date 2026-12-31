@@ -284,6 +284,35 @@ function templateSensors() {
       </div>
     </div>
     <div class="section">
+      ${sectionTitle(t('prefs.sensors.sectionNotifications'))}
+      <div class="card">
+        ${toggleRow({
+          title: esc(t('prefs.sensors.notifications')),
+          help: esc(t('prefs.sensors.notificationsHelp')),
+          bind: 'desktopNotifications',
+          checked: s.desktopNotifications,
+          plainTitle: t('prefs.sensors.notifications'),
+        })}
+        ${toggleRow({
+          indent: true,
+          title: esc(t('prefs.sensors.notificationsPersistent')),
+          help: esc(t('prefs.sensors.notificationsPersistentHelp')),
+          bind: 'notifyPersistent',
+          checked: s.notifyPersistent,
+          disabled: !s.desktopNotifications,
+          plainTitle: t('prefs.sensors.notificationsPersistent'),
+        })}
+        ${row({
+          stack: true,
+          indent: true,
+          disabled: !s.desktopNotifications,
+          title: esc(t('prefs.sensors.notificationsEntities')),
+          help: esc(t('prefs.sensors.notificationsEntitiesHelp')),
+          control: `<textarea class="textarea mono" rows="3" spellcheck="false" data-bind="notifyEntities" placeholder="binary_sensor.front_door, alarm_control_panel.home" aria-label="${esc(t('prefs.sensors.notificationsEntities'))}" ${s.desktopNotifications ? '' : 'disabled'}>${esc(s.notifyEntities)}</textarea>`,
+        })}
+      </div>
+    </div>
+    <div class="section">
       ${sectionTitle(t('prefs.sensors.sectionSchedule'))}
       <div class="card">
         ${row({
@@ -760,6 +789,11 @@ function onBind(el) {
   }
 
   if (path === 'reportMedia') {
+    rerenderPreservingScroll();
+    return;
+  }
+
+  if (path === 'desktopNotifications' || path === 'notifyPersistent') {
     rerenderPreservingScroll();
     return;
   }

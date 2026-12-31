@@ -71,6 +71,27 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         Some(submenu.build()?)
     };
 
+    let notifications = {
+        let recent = crate::notifications::recent(app);
+        if recent.is_empty() {
+            None
+        } else {
+            let mut submenu = SubmenuBuilder::new(app, format!("Notifications ({})", recent.len()));
+            for (index, item) in recent.iter().enumerate() {
+                let mut label = item.title.clone();
+                if !item.body.is_empty() {
+                    label.push_str(" — ");
+                    label.push_str(&item.body);
+                }
+                submenu = submenu.text(format!("notification:{index}"), truncate_label(&label));
+            }
+            submenu = submenu
+                .separator()
+                .text("clear-notifications", "Clear notifications");
+            Some(submenu.build()?)
+        }
+    };
+
     let mut menu = MenuBuilder::new(app)
         .text("show", "Open Home Assistant")
         .text("preferences", "Preferences…")
@@ -79,6 +100,9 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .separator();
     if let Some(servers) = &servers {
         menu = menu.item(servers).separator();
+    }
+    if let Some(notifications) = &notifications {
+        menu = menu.item(notifications).separator();
     }
     let menu = menu
         .text("check", "Check connection now")
@@ -89,6 +113,16 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .text("quit", "Quit Home Assistant Desktop")
         .build()?;
     Ok(menu)
+}
+
+fn truncate_label(text: &str) -> String {
+    let single = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if single.chars().count() <= 64 {
+        return single;
+    }
+    let mut short: String = single.chars().take(63).collect();
+    short.push('…');
+    short
 }
 
 fn on_menu(app: &AppHandle, id: &str) {
@@ -102,6 +136,14 @@ fn on_menu(app: &AppHandle, id: &str) {
                     .warn("Could not switch server", Some(error));
             }
         });
+        return;
+    }
+    if id.starts_with("notification:") {
+        crate::show_main(app);
+        return;
+    }
+    if id == "clear-notifications" {
+        crate::notifications::clear(app);
         return;
     }
     match id {

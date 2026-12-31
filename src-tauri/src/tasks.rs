@@ -9,7 +9,7 @@ use ha_core::platform::{battery_info, collect_snapshot, idle_seconds, Metrics};
 use ha_core::sensors::{build_reports, effective_interval};
 use ha_core::smart_connect::desired_target;
 use ha_core::urls::websocket_url;
-use ha_core::ws::{ws_session, WsEvent};
+use ha_core::ws::{ws_session, WsEvent, WsOptions, ID_PERSISTENT_GET};
 use ha_core::Target;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -165,6 +165,48 @@ async fn smart_connect_loop(app: AppHandle) {
     }
 }
 
+/// Entity state change: notify when the entity is watched in Preferences.
+fn handle_state_change(app: &AppHandle, data: &serde_json::Value) {
+    let state = app.state::<AppState>();
+    let settings = state.settings();
+    if !settings.desktop_notifications {
+        return;
+    }
+    let watched = ha_core::notify::parse_entity_list(&settings.notify_entities);
+    if watched.is_empty() {
+        return;
+    }
+    let Some(note) = ha_core::notify::state_change_notification(data, &watched) else {
+        return;
+    };
+    let allowed = state
+        .notify_cooldowns
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .allow(&note.key, Instant::now(), ha_core::notify::STATE_COOLDOWN);
+    if allowed {
+        crate::notifications::show(app, note);
+    }
+}
+
+/// Answer of `persistent_notification/get`: notify new persistent notifications.
+fn handle_persistent_notifications(app: &AppHandle, result: &serde_json::Value) {
+    let state = app.state::<AppState>();
+    let settings = state.settings();
+    let notes = ha_core::notify::parse_persistent_notifications(result);
+    let fresh = state
+        .persistent_seen
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .update(&notes);
+    if !settings.desktop_notifications || !settings.notify_persistent {
+        return;
+    }
+    for note in fresh {
+        crate::notifications::show(app, ha_core::notify::persistent_notification(&note));
+    }
+}
+
 async fn ws_loop(app: AppHandle) {
     let mut revision = app.state::<AppState>().subscribe();
     loop {
@@ -182,7 +224,11 @@ async fn ws_loop(app: AppHandle) {
         };
 
         let app_callback = app.clone();
-        ws_session(&ws_url, &token, move |event| {
+        let options = WsOptions {
+            state_changed: true,
+            persistent_notifications: true,
+        };
+        ws_session(&ws_url, &token, options, move |event| {
             let state = app_callback.state::<AppState>();
             match event {
                 WsEvent::Connected => {}
@@ -216,6 +262,16 @@ async fn ws_loop(app: AppHandle) {
                         "Home Assistant rejected the access token",
                         Some("Generate a new long-lived token in your Home Assistant profile".into()),
                     );
+                }
+                WsEvent::Event { event_type, data } => {
+                    if event_type.as_deref() == Some("state_changed") {
+                        handle_state_change(&app_callback, &data);
+                    }
+                }
+                WsEvent::Result { id, result } => {
+                    if id == ID_PERSISTENT_GET {
+                        handle_persistent_notifications(&app_callback, &result);
+                    }
                 }
                 WsEvent::Disconnected(reason) => {
                     let mut status = state.status();

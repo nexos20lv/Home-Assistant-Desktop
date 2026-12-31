@@ -10,6 +10,7 @@ Version 2 is a full rewrite of the earlier Electron app. It keeps your settings 
 - **Smart Connect** — checks the local and remote addresses and switches automatically to the one that answers. See [Smart-Connect](Smart-Connect).
 - **Server profiles** — keep several Home Assistant servers, each with its own local and remote URL, and switch between them from Preferences or the tray. See [Multi-Server](Multi-Server).
 - **Desktop sensors** — CPU, memory, uptime, battery, media activity, microphone, camera, active application and Do Not Disturb, reported to Home Assistant as `sensor.*` and `binary_sensor.*` entities. See [Sensors](Sensors).
+- **Desktop notifications** — new Home Assistant persistent notifications and state changes of chosen entities show a system notification and appear in the tray menu. See [Notifications](Notifications).
 - **Global shortcut and media keys** — `Ctrl+Alt+H` (`Cmd+Alt+H` on macOS) shows or hides the window; the keyboard media keys control a media player entity.
 - **Deep links** — `ha-desktop://` links open a page of the active server. See [Power-User](Power-User).
 - **Customisation** — system, light or dark app theme, 8 languages (including right-to-left Hebrew), dashboard zoom, CSS presets and custom CSS. See [Custom-Themes](Custom-Themes).
@@ -27,6 +28,7 @@ Version 2 is a full rewrite of the earlier Electron app. It keeps your settings 
 | [Smart-Connect](Smart-Connect) | How the local/remote switch works, timings and status |
 | [Multi-Server](Multi-Server) | Server profiles and how to switch between them |
 | [Sensors](Sensors) | Entity list, options, reporting schedule and limits |
+| [Notifications](Notifications) | Desktop notifications, watched entities and tray list |
 | [Custom-Themes](Custom-Themes) | CSS presets, the themes folder and dashboard injection |
 | [Power-User](Power-User) | Deep links, shortcuts, startup scripts, logs, PiP |
 | [Troubleshooting](Troubleshooting) | Common problems and where to look |
