@@ -8,6 +8,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- **Desktop notifications** — the WebSocket session now subscribes to `persistent_notifications_updated` (then reads `persistent_notification/get`) and `state_changed`. New persistent notifications and state changes of the entities listed in **Preferences → Sensors → Notifications → Entity state changes** (up to 20 entity ids, at most one notification every 5 seconds per entity) show a system notification and appear in a **Notifications** submenu of the tray menu (last 10, click to open the dashboard, *Clear notifications*). Settings: `desktopNotifications` (default `true`), `notifyPersistent` (default `true`), `notifyEntities` (default empty). See [docs/Notifications.md](Notifications.md).
+- **Linux sensor parity** — the Linux collectors no longer return defaults: active application (`xprop` on X11 and XWayland, `hyprctl activewindow` on Hyprland), idle time when X11 idle is unavailable (Mutter `IdleMonitor.GetIdletime` and `org.freedesktop.ScreenSaver` through `gdbus`, so `sensor.<host>_desktop_status` becomes `Idle` on GNOME Wayland too), microphone (PulseAudio / PipeWire-Pulse recording streams through `pactl`, or capture devices opened under `/dev/snd/pcm`), camera (`/dev/video*` opened by a process) and Do Not Disturb (`gsettings get org.gnome.desktop.notifications show-banners` on GNOME). 9 new `ha-core` tests cover the parsers.
 - **SHA256SUMS on every release** — a final `checksums` job in the release workflow downloads every asset, writes `SHA256SUMS` (SHA-256 of each file, `sha256sum` format) and attaches it to the release. `docs/Installation.md` explains how to verify a download on Linux, macOS and Windows.
 
 ---

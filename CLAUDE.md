@@ -27,6 +27,7 @@ crates/ha-core/            all business logic, no GUI dependencies, unit-tested
   src/scripts.rs           startup-script parsing and Safe Mode checks
   src/secrets.rs           keychain token storage + token.dat fallback
   src/logs.rs              in-memory ring buffer (300 entries) and export text
+  src/notify.rs            desktop notification rules: watched entity list, persistent notifications, dedupe, cooldowns
   src/paths.rs             config folder layout (shared with the Electron version)
 src-tauri/                 Tauri shell: binary `home-assistant-desktop`
   src/lib.rs               plugin setup, tray, shortcuts, deep links, startup scripts, reset, run
@@ -37,6 +38,7 @@ src-tauri/                 Tauri shell: binary `home-assistant-desktop`
   src/windows.rs           main / setup / preferences / PiP windows, navigation guard, title
   src/tray.rs              tray icon, menu and events
   src/update.rs            updater plugin: startup/manual check, prompt, install, restart
+  src/notifications.rs     system notifications (tauri-plugin-notification) + recent list shown in the tray menu
   src/themes.rs            built-in CSS presets (embedded) + custom files from the themes folder
   tauri.conf.json          frontendDist ../ui, withGlobalTauri, identifier com.nexos20.hadesktop
   capabilities/default.json  permissions for the setup and preferences windows
@@ -57,7 +59,7 @@ docs/, USER_GUIDE.md       user and developer documentation
 ## Commands
 
 ```bash
-cargo test -p ha-core          # 50 unit tests, the main safety net
+cargo test -p ha-core          # 62 unit tests, the main safety net
 cargo check -p ha-desktop      # fast type check of the Tauri shell
 cargo run -p ha-desktop        # run the app (needs the frontend in ui/, no build step)
 cargo build --release -p ha-desktop   # target/release/home-assistant-desktop
@@ -78,7 +80,8 @@ There is no `npm install`, no Vite, no TypeScript and no JS test runner. Do not 
 7. **Dashboard window loads the Home Assistant URL directly** (`WebviewUrl::External`). The Preferences, Setup and PiP windows load local pages. Never inject UI chrome into the Home Assistant dashboard; custom CSS only is injected on load and on save.
 8. **Background work runs in four loops** (`tasks.rs`): Smart Connect every 300 s, WebSocket session with reconnect, sensor reporting, queue flush every 10 s. They wake early when `AppState::bump_revision()` is called after a settings change. Keep it that way instead of spawning new tasks per action.
 9. **Smart Connect semantics are covered by tests** (`smart_connect.rs`): ok = HTTP 200..499, local preferred, `useRemote` forces remote, first switch immediate, Local↔Remote flips blocked for 120 s after a switch, transitions to/from Offline immediate. Do not change the rule without changing the tests and `docs/Smart-Connect.md`.
-10. **Sensors**: entities are derived from the sanitised hostname (`safe_hostname`). CPU, memory, uptime, status, battery are `sensor.*`; microphone, camera and DND are `binary_sensor.*`. Status is `Idle` after 300 s without input. Idle ≥ 900 s forces at least 5 min between reports; Power Saver on battery forces at least 15 min. Microphone, camera and DND exist only on Windows; active app works on Windows and macOS. `docs/Sensors.md` is the reference table.
+10. **Sensors**: entities are derived from the sanitised hostname (`safe_hostname`). CPU, memory, uptime, status, battery are `sensor.*`; microphone, camera and DND are `binary_sensor.*`. Status is `Idle` after 300 s without input. Idle ≥ 900 s forces at least 5 min between reports; Power Saver on battery forces at least 15 min. Windows reports every activity sensor, macOS the active app, and Linux the active app (X11 `xprop`, Hyprland `hyprctl`), microphone (PulseAudio/PipeWire `pactl` or `/dev/snd/pcm`), camera (`/dev/video*`) and DND (GNOME `gsettings`); idle time on Linux falls back from X11 to Mutter `IdleMonitor` and `org.freedesktop.ScreenSaver` through `gdbus`. `docs/Sensors.md` is the reference table.
+11. **Desktop notifications**: `ha_core::notify` holds the pure rules (entity list `parse_entity_list`, `state_change_notification`, `parse_persistent_notifications`, `SeenNotifications`, `Cooldowns`). The WebSocket session (`ha_core::ws::ws_session` with `WsOptions`) subscribes to `persistent_notifications_updated` (id 1, then `persistent_notification/get` id 2) and `state_changed` (id 3) and forwards `WsEvent::Event` / `WsEvent::Result`; `tasks.rs` filters with the current settings and calls `crate::notifications::show`, which sends the system notification through `tauri-plugin-notification`, pushes to the recent list (10 entries) and refreshes the tray menu (`Notifications (N)` submenu). Persistent notifications already present on connect are seeded, not replayed.
 
 ## UI conventions
 

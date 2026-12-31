@@ -76,7 +76,7 @@ Check in this order:
 1. **Is a token saved?** The status card must not show **No token**. Without a token, nothing is sent and nothing is queued.
 2. **Which entity names?** Entities are built from your computer hostname: `sensor.<hostname>_desktop_cpu_usage`. For a PC named `My-PC`, look for `sensor.my_pc_desktop_cpu_usage` (see [Sensors](Sensors) for the cleaning rules).
 3. **Are the matching toggles on?** **Active application**, **Media activity** (with **Microphone in use** and **Camera in use**) and **Do Not Disturb** control their own entities. `sensor.<host>_desktop_battery` only exists on a device with a battery.
-4. **Platform limits.** Active application needs Windows or macOS. Microphone, camera and Do Not Disturb are Windows only; on macOS and Linux these entities stay `off`.
+4. **Platform limits.** Active application works on Windows, macOS and Linux (X11 and Hyprland). Microphone and camera work on Windows and Linux; Do Not Disturb works on Windows and GNOME. On macOS these entities stay `off`.
 5. **Look at the logs**: `Sensor delivery failed, queued for retry` means the reports are waiting in the queue (the status card shows `N queued events`); `Home Assistant rejected the access token (HTTP 401)` means the token must be replaced.
 6. **Wait for the interval.** The default interval is one minute; after 15 minutes idle it slows to one report every 5 minutes, and to one every 15 minutes with **Power saver** on battery.
 
@@ -133,15 +133,26 @@ The token is stored in the system keychain. If the keychain is unavailable (typi
 
 ---
 
+## Desktop notifications
+
+| Problem | Check |
+| --- | --- |
+| No notification appears | **Preferences → Sensors → Notifications → Desktop notifications** must be on and a token must be set (the WebSocket needs it). The entity must be listed under **Entity state changes** as a valid id (`binary_sensor.front_door`), and the state value must change. |
+| Nothing for persistent notifications | **Home Assistant notifications** must be on. Notifications that existed before the app started or connected are not replayed; only new ones notify. |
+| System toast missing but the tray entry exists | Windows: Do Not Disturb is on. macOS: allow notifications for Home Assistant Desktop in System Settings → Notifications. Linux: the desktop needs a notification daemon (`org.freedesktop.Notifications`). The log shows `Could not show a desktop notification` when the system refused it. |
+| Too many notifications for one sensor | The app already limits one notification per entity every 5 seconds. Watch the state value instead (`on`/`off`) or remove the entity from the list. |
+
+---
+
 ## Platform notes
 
 | System | Requirement |
 |---|---|
 | Windows 10 / 11 | Microsoft Edge WebView2 Runtime (preinstalled on Windows 11 and up-to-date Windows 10). |
 | macOS 10.15+ | Built-in WebKit. The active application sensor uses `osascript`; macOS may ask for Automation permission. |
-| Linux | WebKitGTK 4.1, GTK 3 and `libayatana-appindicator` (tray icon). Without the appindicator library the tray icon does not appear; the app still runs. |
+| Linux | WebKitGTK 4.1, GTK 3 and `libayatana-appindicator` (tray icon). Without the appindicator library the tray icon does not appear; the app still runs. Active app uses `xprop` (X11/XWayland) or `hyprctl` (Hyprland); Do Not Disturb uses `gsettings` (GNOME); idle time uses `user-idle` (X11) then `gdbus` (Mutter / `org.freedesktop.ScreenSaver`); microphone uses `pactl` or `/proc`; camera uses `/proc`. Missing tools simply leave that value at its default. |
 
-On Linux, idle detection needs a desktop session that reports idle time; when it is unavailable, `sensor.<host>_desktop_status` stays `Active`.
+On Linux, idle detection needs a desktop session that reports idle time (X11, GNOME Wayland through Mutter, or a KDE/ScreenSaver implementation); on other Wayland compositors `sensor.<host>_desktop_status` stays `Active`.
 
 ---
 

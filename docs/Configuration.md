@@ -33,7 +33,9 @@ See [Sensors](Sensors) for the full entity list and timing rules.
 - **Update interval** (`sensorIntervalMinutes`) — **Every minute** (default), **Every 5 minutes** or **Every 15 minutes**.
 - **Power saver** (`powerSaverMode`, default off) — report at most every 15 minutes while on battery and not charging.
 
-Microphone, camera and Do Not Disturb are only available on Windows (see [Sensors](Sensors)); the switches are kept for when you use the same settings file on Windows.
+- **Notifications** — **Desktop notifications** (`desktopNotifications`, default on) is the master switch. **Home Assistant notifications** (`notifyPersistent`, default on) notifies new persistent notifications. **Entity state changes** (`notifyEntities`, default empty) is a comma- or new-line-separated list of entity ids (up to 20) whose state changes notify, at most once every 5 seconds per entity. See [Notifications](Notifications).
+
+Coverage of the activity sensors depends on the platform (see [Sensors](Sensors)): Windows reports all of them; macOS reports the active application; Linux reports the active application on X11 and Hyprland, Do Not Disturb on GNOME, and microphone and camera use from running applications. The switches are kept in the settings file on every platform.
 
 ## Appearance
 
