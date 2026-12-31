@@ -228,7 +228,9 @@
     "prefs.advanced.updateInstallError": "The update could not be installed. Try again or download it from GitHub.",
     "prefs.advanced.neverChecked": "Not checked yet",
     "prefs.advanced.updatesFoot": "Updates are downloaded from the GitHub releases page and verified with a signed key before installation. Your settings are kept.",
-    "toast.updateInstalled": "Update installed. Restarting…"
+    "toast.updateInstalled": "Update installed. Restarting…",
+    "prefs.system.controller": "Controller navigation",
+    "prefs.system.controllerHelp": "Use a gamepad in the dashboard: D-pad or left stick moves the highlight, A selects (hold for more info), B goes back, LB/RB switch views. Active only while the window is focused."
   },
   "fr": {
     "app.name": "Home Assistant Desktop",
@@ -459,7 +461,9 @@
     "prefs.advanced.updateInstallError": "L’installation a échoué. Réessayez ou téléchargez la version depuis GitHub.",
     "prefs.advanced.neverChecked": "Pas encore vérifié",
     "prefs.advanced.updatesFoot": "Les mises à jour sont téléchargées depuis la page GitHub Releases et vérifiées avec une clé de signature avant l’installation. Vos paramètres sont conservés.",
-    "toast.updateInstalled": "Mise à jour installée. Redémarrage…"
+    "toast.updateInstalled": "Mise à jour installée. Redémarrage…",
+    "prefs.system.controller": "Navigation à la manette",
+    "prefs.system.controllerHelp": "Utilisez une manette dans le tableau de bord : croix ou stick gauche pour déplacer la sélection, A pour valider (maintenir pour plus d’infos), B pour revenir, LB/RB pour changer de vue. Actif seulement quand la fenêtre a le focus."
   },
   "es": {
     "app.name": "Home Assistant Desktop",
@@ -690,7 +694,9 @@
     "prefs.advanced.updateInstallError": "No se pudo instalar la actualización. Inténtalo de nuevo o descárgala desde GitHub.",
     "prefs.advanced.neverChecked": "Aún no comprobado",
     "prefs.advanced.updatesFoot": "Las actualizaciones se descargan de la página de versiones de GitHub y se verifican con una clave de firma antes de instalarse. Tus ajustes se conservan.",
-    "toast.updateInstalled": "Actualización instalada. Reiniciando…"
+    "toast.updateInstalled": "Actualización instalada. Reiniciando…",
+    "prefs.system.controller": "Navegación con mando",
+    "prefs.system.controllerHelp": "Usa un mando en el panel: la cruceta o el stick izquierdo mueve la selección, A selecciona (mantén pulsado para más información), B vuelve atrás y LB/RB cambian de vista. Solo actúa cuando la ventana tiene el foco."
   },
   "de": {
     "app.name": "Home Assistant Desktop",
@@ -921,7 +927,9 @@
     "prefs.advanced.updateInstallError": "Das Update konnte nicht installiert werden. Versuche es erneut oder lade es von GitHub herunter.",
     "prefs.advanced.neverChecked": "Noch nicht geprüft",
     "prefs.advanced.updatesFoot": "Updates werden von der GitHub-Release-Seite geladen und vor der Installation mit einem Signaturschlüssel geprüft. Deine Einstellungen bleiben erhalten.",
-    "toast.updateInstalled": "Update installiert. Neustart…"
+    "toast.updateInstalled": "Update installiert. Neustart…",
+    "prefs.system.controller": "Steuerung per Gamepad",
+    "prefs.system.controllerHelp": "Gamepad im Dashboard: Steuerkreuz oder linker Stick bewegt die Auswahl, A wählt aus (halten für mehr Infos), B geht zurück, LB/RB wechselt die Ansicht. Nur aktiv, wenn das Fenster den Fokus hat."
   },
   "it": {
     "app.name": "Home Assistant Desktop",
@@ -1152,7 +1160,9 @@
     "prefs.advanced.updateInstallError": "Impossibile installare l’aggiornamento. Riprova o scaricalo da GitHub.",
     "prefs.advanced.neverChecked": "Non ancora controllato",
     "prefs.advanced.updatesFoot": "Gli aggiornamenti vengono scaricati dalla pagina delle release GitHub e verificati con una chiave di firma prima dell’installazione. Le impostazioni vengono mantenute.",
-    "toast.updateInstalled": "Aggiornamento installato. Riavvio…"
+    "toast.updateInstalled": "Aggiornamento installato. Riavvio…",
+    "prefs.system.controller": "Navigazione con controller",
+    "prefs.system.controllerHelp": "Usa un controller nella dashboard: la croce direzionale o lo stick sinistro sposta la selezione, A conferma (tieni premuto per più informazioni), B torna indietro, LB/RB cambiano vista. Attivo solo con la finestra in primo piano."
   },
   "pt": {
     "app.name": "Home Assistant Desktop",
@@ -1383,7 +1393,9 @@
     "prefs.advanced.updateInstallError": "Não foi possível instalar a atualização. Tente novamente ou transfira-a do GitHub.",
     "prefs.advanced.neverChecked": "Ainda não verificado",
     "prefs.advanced.updatesFoot": "As atualizações são transferidas da página de versões do GitHub e verificadas com uma chave de assinatura antes da instalação. As suas definições são mantidas.",
-    "toast.updateInstalled": "Atualização instalada. A reiniciar…"
+    "toast.updateInstalled": "Atualização instalada. A reiniciar…",
+    "prefs.system.controller": "Navegação com comando",
+    "prefs.system.controllerHelp": "Use um comando no painel: o direcional ou o stick esquerdo move a seleção, A seleciona (mantenha para mais informação), B volta atrás e LB/RB mudam de vista. Só funciona com a janela em foco."
   },
   "nl": {
     "app.name": "Home Assistant Desktop",
@@ -1614,7 +1626,9 @@
     "prefs.advanced.updateInstallError": "De update kon niet worden geïnstalleerd. Probeer het opnieuw of download hem van GitHub.",
     "prefs.advanced.neverChecked": "Nog niet gecontroleerd",
     "prefs.advanced.updatesFoot": "Updates worden gedownload van de GitHub-releasespagina en vóór installatie geverifieerd met een ondertekeningssleutel. Je instellingen blijven behouden.",
-    "toast.updateInstalled": "Update geïnstalleerd. Opnieuw starten…"
+    "toast.updateInstalled": "Update geïnstalleerd. Opnieuw starten…",
+    "prefs.system.controller": "Navigatie met controller",
+    "prefs.system.controllerHelp": "Gebruik een controller in het dashboard: D-pad of linker stick verplaatst de selectie, A selecteert (ingedrukt houden voor meer info), B gaat terug, LB/RB wisselen van weergave. Alleen actief als het venster de focus heeft."
   },
   "he": {
     "app.name": "Home Assistant Desktop",
@@ -1845,6 +1859,8 @@
     "prefs.advanced.updateInstallError": "לא ניתן היה להתקין את העדכון. נסה שוב או הורד אותו מ-GitHub.",
     "prefs.advanced.neverChecked": "טרם נבדק",
     "prefs.advanced.updatesFoot": "העדכונים מורדים מעמוד המהדורות של GitHub ומאומתים עם מפתח חתימה לפני ההתקנה. ההגדרות שלך נשמרות.",
-    "toast.updateInstalled": "העדכון הותקן. מפעיל מחדש…"
+    "toast.updateInstalled": "העדכון הותקן. מפעיל מחדש…",
+    "prefs.system.controller": "ניווט עם בקר",
+    "prefs.system.controllerHelp": "השתמשו בבקר בלוח המחוונים: משטח הכיוונים או הסטיק השמאלי מזיז את הבחירה, A בוחר (החזקה למידע נוסף), B חוזר אחורה, LB/RB מחליפים תצוגה. פעיל רק כשהחלון בפוקוס."
   }
 }

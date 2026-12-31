@@ -24,6 +24,7 @@ Complete rewrite of the application in Rust with Tauri v2. The Electron runtime 
 - **Secure token storage** — the access token is kept in the OS keychain under the same service and account names as before (`home-assistant-desktop` / `ha-api-token`) and falls back to a `token.dat` file with owner-only permissions on Unix. The token is never sent back to the UI once saved; only a masked hint is shown.
 - **Automatic migration** — the old Electron `config.json` is imported on first start (URLs, CSS, scripts, sensor toggles, theme, language, window bounds, server profiles) and a plain-text `apiToken` is moved to the keychain.
 - **Startup scripts with Safe Mode** — up to 20 commands, run at app start; Safe Mode (default) filters chained and destructive commands and shows a confirmation dialog before running anything.
+- **Controller (gamepad) navigation** — a gamepad can drive the dashboard window: D-pad or left stick moves the highlight, A selects (hold A opens more info), X opens more info, B closes a dialog or goes back, Y opens Assist, LB/RB switch views, LT/RT page, the right stick scrolls, Menu toggles the sidebar and View toggles full screen. On by default; switch it off in Preferences → System → *Controller navigation*. The injected script (`ui/js/gamepad.js`) only reacts while the window is focused. Based on the button map proposed by @mvivirito in #13.
 - **Automatic updates** — the Tauri updater checks GitHub Releases 12 s after launch when **Automatic updates** is on (default), shows the version and release notes with *Later* / *Install and restart*, verifies the package signature, installs it and restarts the app. **Check for updates** is available in Preferences → Advanced and as *Check for updates…* in the tray menu. The old `autoUpdate` preference is imported.
 - **Application log** — recent events in Preferences → Advanced, with a plain-text export through a save dialog.
 - **Tray menu** — Open Home Assistant, Preferences…, Reload dashboard, Picture-in-Picture, Servers submenu, Check connection now, Check for updates…, Support the project, Reset configuration…, Quit.
@@ -53,6 +54,7 @@ Complete rewrite of the application in Rust with Tauri v2. The Electron runtime 
 
 ### Fixed
 
+- Do Not Disturb on Windows now asks the system for its notification state (`SHQueryUserNotificationState`, quiet time) instead of reading the `NOC_GLOBAL_SETTING_TOASTS_ENABLED` registry value, which is missing on current Windows 11 (idea from #15).
 - Sensors that earlier documentation listed but the app never sent (microphone, camera, Do Not Disturb, active application) are now implemented.
 - A single task each handles Smart Connect, the WebSocket, sensor reporting and the delivery queue; saving settings no longer starts duplicate loops.
 - Deep-link targets are validated against the active server origin, with no path traversal.

@@ -32,6 +32,7 @@ Version **2.0** is a complete rewrite in **Rust with Tauri v2**. The Electron ru
 - **Multi-server profiles**: add, rename, remove and switch servers in Preferences or from the tray submenu. Each profile keeps its own local/remote addresses, "Prefer remote" and Smart Connect settings.
 - **Desktop sensors that actually exist.** Microphone, camera and Do Not Disturb are now reported as binary sensors, next to the media player, active application, status (Active / Idle) and the other sensors. Idle detection slows reporting after 5 and 15 minutes, Power Saver slows it on battery, and failed reports are kept in an in-memory queue and retried with backoff.
 - **Security and data**: the access token is stored in the OS keychain (same service and account names as before, so an existing token keeps working) with a `token.dat` fallback. Custom CSS, startup scripts, zoom, themes and window bounds still work.
+- **Controller (gamepad) navigation**: play with a gamepad on handheld PCs and TV setups — D-pad or left stick moves the highlight, A selects (hold for more info), B goes back, LB/RB switch views. On by default, toggle in Preferences → System.
 - **8 languages**: English, French, Spanish, German, Italian, Portuguese, Dutch and Hebrew, with right-to-left layout for Hebrew.
 - **Deep links** (`ha-desktop://lovelace/home`), Picture-in-Picture, global shortcut, media keys, launch at login, startup scripts with Safe Mode, application log with export, and the system tray menu.
 - **Your 1.x setup is imported on first start**: URLs, servers, CSS, scripts, sensors, theme, language, window size. The old `config.json` is left in place as a backup and the plain-text token is moved to the keychain.
@@ -87,7 +88,7 @@ I just published **version 2.0**, a complete rewrite in **Rust + Tauri v2**:
 - **Better Smart Connect**: 120 s cooldown between local and remote, "Prefer remote" option, immediate offline handling, live status in the title bar confirmed over WebSocket.
 - **Multi-server profiles**, each with its own local/remote URLs and options.
 - **Sensors that actually get reported**: microphone, camera, Do Not Disturb as binary sensors, plus active app, status (Active/Idle), power saver, retry queue when HA is unreachable.
-- **Token in the OS keychain**, deep links, PiP, media keys, startup scripts with Safe Mode, custom CSS and themes, logs with export.
+- **Token in the OS keychain**, deep links, PiP, media keys, controller (gamepad) navigation for handhelds, startup scripts with Safe Mode, custom CSS and themes, logs with export.
 - **Import from 1.x**: your old config (URLs, servers, CSS, scripts, sensors, language) is picked up on first start.
 
 Dropped on purpose: the old Quick Controls widget (DOM injection), the biometric lock, and frosted/OLED as app-shell themes (they remain as CSS presets).
@@ -107,6 +108,6 @@ Feedback on the UI and on Smart Connect behaviour is very welcome.
 
 The Electron runtime is gone (system webview, small native binary), the interface is new (light/dark, 8 languages), Smart Connect and multi-server profiles are improved, desktop sensors (mic, camera, DND, active app, idle) now really report, and **automatic updates are back**: signed updates from GitHub Releases, checked at startup and on demand, with a confirmation before install and restart.
 
-Your 1.x configuration is imported on first start. Windows, macOS and Linux builds: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
+New in 2.0: controller (gamepad) navigation, a cleaner interface, signed automatic updates, and a Windows Do Not Disturb sensor that works on current Windows 11. Your 1.x configuration is imported on first start. Windows, macOS and Linux builds: https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest
 
 It is a rewrite, so most old bugs are gone with the old code, but I can't claim it is bug-free everywhere. If you find something, open an issue with your OS, the version and the exported log — docs and issue tracker: https://github.com/nexos20lv/Home-Assistant-Desktop

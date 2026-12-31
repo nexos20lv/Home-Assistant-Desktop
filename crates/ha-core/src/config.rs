@@ -83,6 +83,8 @@ pub struct Settings {
     pub power_saver_mode: bool,
     pub auto_launch: bool,
     pub auto_update: bool,
+    /// Controller (gamepad) navigation in the dashboard window.
+    pub gamepad_navigation: bool,
     pub global_shortcut: bool,
     pub media_player_entity: String,
     pub theme: String,
@@ -115,6 +117,7 @@ impl Default for Settings {
             power_saver_mode: false,
             auto_launch: false,
             auto_update: true,
+            gamepad_navigation: true,
             global_shortcut: false,
             media_player_entity: DEFAULT_MEDIA_ENTITY.to_string(),
             theme: "system".to_string(),
@@ -307,6 +310,7 @@ impl Settings {
         settings.power_saver_mode = flag("powerSaverMode", false);
         settings.auto_launch = flag("autoLaunch", false);
         settings.auto_update = flag("autoUpdate", true);
+        settings.gamepad_navigation = flag("gamepadNavigation", true);
         settings.global_shortcut = flag("globalShortcut", false);
         settings.media_player_entity = text("mediaPlayerEntity").unwrap_or_default();
         settings.display_scale = value
@@ -427,6 +431,7 @@ mod tests {
         assert_eq!(s.media_player_entity, "media_player.all");
         assert!(s.startup_scripts_safe_mode);
         assert!(s.auto_update);
+        assert!(s.gamepad_navigation);
         assert!(!s.is_configured());
     }
 
@@ -546,6 +551,7 @@ mod tests {
             "remoteUrl": "https://me.ui.nabu.casa",
             "smartConnectEnabled": false,
             "autoUpdate": false,
+            "gamepadNavigation": false,
             "startupPath": "lovelace/home",
             "displayScale": 90,
             "shellTheme": "frosted",
@@ -567,6 +573,7 @@ mod tests {
         assert_eq!(s.display_scale, 90);
         assert_eq!(s.theme, "dark");
         assert!(!s.auto_update);
+        assert!(!s.gamepad_navigation);
         assert_eq!(s.language, "fr");
         assert_eq!(s.media_player_entity, "media_player.living_room");
         assert_eq!(s.sensor_interval_minutes, 5);

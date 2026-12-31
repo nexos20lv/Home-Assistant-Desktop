@@ -5,6 +5,7 @@ Your settings from 1.x are imported on first start (URLs, server profiles, custo
 ## Highlights
 
 - **New interface** — three-step setup wizard and six-tab Preferences window (Connection, Sensors, Appearance, Servers, System, Advanced), light / dark / system themes, one *Save changes* button, Discard, `Ctrl/Cmd+S` to save, `Ctrl/Cmd+1…6` to switch tabs.
+- **Controller (gamepad) navigation** — use a gamepad in the dashboard (handhelds, TV PCs): D-pad or left stick moves the highlight, A selects (hold for more info), X opens more info, B closes a dialog or goes back, Y opens Assist, LB/RB switch views, LT/RT page, the right stick scrolls, Menu toggles the sidebar, View toggles full screen. On by default; toggle in *Preferences → System → Controller navigation*. Thanks to @mvivirito for the button map in #13.
 - **Automatic updates are back** — signed updates from GitHub Releases. A silent check runs 12 s after launch when *Automatic updates* is on (default); the app shows the version and release notes and asks before installing and restarting. Manual *Check for updates* is in *Preferences → Advanced → Updates* and in the tray menu (*Check for updates…*).
 - **Smart Connect** — `/api/` probe every 5 minutes, manual *Check connection now*, 120 s anti-flap cooldown between Local and Remote, immediate switches to and from Offline, *Prefer remote* option, and a clear status card.
 - **Live connection status** in the window title and tray tooltip, confirmed by an authenticated Home Assistant WebSocket with automatic reconnection.
@@ -24,6 +25,7 @@ Your settings from 1.x are imported on first start (URLs, server profiles, custo
 - Secure token storage in the OS keychain under the same service and account names as 1.x, with a `token.dat` fallback. The token is never sent back to the UI once saved.
 - Automatic migration of the 1.x `config.json`.
 - Startup scripts with Safe Mode (up to 20 commands, risky commands filtered, confirmation dialog).
+- Controller (gamepad) navigation for the dashboard window, on by default (Preferences → System → *Controller navigation*).
 - Automatic updates (Tauri updater, signed packages, startup check and manual check, tray item).
 - Application log with plain-text export.
 - Deep links (`ha-desktop://lovelace/home`), including links received before setup finishes.
@@ -43,6 +45,7 @@ Your settings from 1.x are imported on first start (URLs, server profiles, custo
 
 ## Fixed
 
+- Do Not Disturb on Windows now reads the system notification state (`SHQueryUserNotificationState`, quiet time) instead of the `NOC_GLOBAL_SETTING_TOASTS_ENABLED` registry value, which is absent on current Windows 11 (idea from #15).
 - Sensors that earlier documentation listed but the app never sent (microphone, camera, Do Not Disturb, active application) are now implemented.
 - One task each handles Smart Connect, the WebSocket, sensor reporting and the delivery queue; saving settings no longer starts duplicate loops.
 - Deep-link targets are validated against the active server origin, with no path traversal.

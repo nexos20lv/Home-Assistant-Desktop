@@ -455,6 +455,13 @@ function templateSystem() {
           help: esc(t('prefs.system.mediaKeysHelp')),
           control: `<span class="badge badge-neutral">${esc(t('prefs.system.alwaysOn'))}</span>`,
         })}
+        ${toggleRow({
+          title: esc(t('prefs.system.controller')),
+          help: esc(t('prefs.system.controllerHelp')),
+          bind: 'gamepadNavigation',
+          checked: s.gamepadNavigation,
+          plainTitle: t('prefs.system.controller'),
+        })}
       </div>
     </div>
     <div class="section">

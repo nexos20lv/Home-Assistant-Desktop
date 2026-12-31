@@ -13,12 +13,23 @@ const INIT_JS: &str = r#"(function(){var css=__CSS__;function apply(){try{var el
 
 const EVAL_JS: &str = r#"(function(){try{var el=document.getElementById('had-custom-css');if(!el){el=document.createElement('style');el.id='had-custom-css';(document.head||document.documentElement).appendChild(el);}el.textContent=__CSS__;}catch(e){}})();"#;
 
+/// Controller navigation script (`ui/js/gamepad.js`), embedded in the binary.
+const GAMEPAD_JS: &str = include_str!("../../ui/js/gamepad.js");
+
+const GAMEPAD_TOGGLE_JS: &str =
+    r#"window.dispatchEvent(new CustomEvent('had-gamepad',{detail:{enabled:__ENABLED__}}));"#;
+
 fn css_json(css: &str) -> String {
     serde_json::to_string(css).unwrap_or_else(|_| "\"\"".to_string())
 }
 
 pub fn init_script(settings: &Settings) -> String {
-    INIT_JS.replace("__CSS__", &css_json(&settings.custom_css))
+    format!(
+        "{}\nwindow.__HAD_GAMEPAD__ = {{ enabled: {} }};\n{}",
+        INIT_JS.replace("__CSS__", &css_json(&settings.custom_css)),
+        settings.gamepad_navigation,
+        GAMEPAD_JS
+    )
 }
 
 pub fn theme_of(name: &str) -> Option<Theme> {
@@ -268,7 +279,13 @@ pub fn reload_main(app: &AppHandle) {
     }
 }
 
-pub fn apply_settings_to_main(app: &AppHandle, settings: &Settings, css_changed: bool, zoom_changed: bool) {
+pub fn apply_settings_to_main(
+    app: &AppHandle,
+    settings: &Settings,
+    css_changed: bool,
+    zoom_changed: bool,
+    gamepad_changed: bool,
+) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
@@ -277,6 +294,10 @@ pub fn apply_settings_to_main(app: &AppHandle, settings: &Settings, css_changed:
     }
     if css_changed {
         let script = EVAL_JS.replace("__CSS__", &css_json(&settings.custom_css));
+        let _ = window.eval(&script);
+    }
+    if gamepad_changed {
+        let script = GAMEPAD_TOGGLE_JS.replace("__ENABLED__", &settings.gamepad_navigation.to_string());
         let _ = window.eval(&script);
     }
     let _ = window.set_theme(theme_of(&settings.theme));

@@ -197,6 +197,7 @@ pub async fn save_settings(app: AppHandle, settings: Settings, token_action: Tok
         || server_switched;
     let css_changed = previous.custom_css != next.custom_css;
     let zoom_changed = previous.display_scale != next.display_scale;
+    let gamepad_changed = previous.gamepad_navigation != next.gamepad_navigation;
     let shortcut_changed = previous.global_shortcut != next.global_shortcut;
     let autostart_changed = previous.auto_launch != next.auto_launch;
 
@@ -228,7 +229,7 @@ pub async fn save_settings(app: AppHandle, settings: Settings, token_action: Tok
         state.smart.lock().unwrap_or_else(|e| e.into_inner()).reset();
         tray::refresh(&app).map_err(|e| e.to_string())?;
     }
-    windows::apply_settings_to_main(&app, &next, css_changed, zoom_changed);
+    windows::apply_settings_to_main(&app, &next, css_changed, zoom_changed, gamepad_changed);
     crate::windows::apply_theme(&app, &next.theme);
     state.logs.info("Settings saved", None);
     state.bump_revision();

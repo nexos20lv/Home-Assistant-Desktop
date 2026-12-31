@@ -34,7 +34,7 @@ Open Preferences from the tray menu. Each tab explains its options in one line. 
 - **Sensors** — your access token (saved, replaceable or removable), the media player entity, what activity is reported (media activity, microphone, camera, active application, Do Not Disturb), how often (every minute, 5 minutes or 15 minutes) and *Power saver*.
 - **Appearance** — *Theme* (System, Light, Dark) for the app windows, *Language*, *Dashboard zoom* (50 % to 200 %), a *Custom CSS preset* list, a *Custom CSS* box and a *Reload dashboard* button.
 - **Servers** — add, rename, remove and activate server profiles. Each profile has its own local URL, remote URL, *Prefer remote* and *Smart Connect* switches. The active server is marked with a check.
-- **System** — *Launch at startup*, *Global shortcut*, *Media keys* (always on), startup scripts and *Safe mode*.
+- **System** — *Launch at startup*, *Global shortcut*, *Media keys* (always on), *Controller navigation*, startup scripts and *Safe mode*.
 - **Advanced** — the application log (refresh, export, clear), updates (*Automatic updates*, *Check for updates*, *Install and restart*), version and folders, links, and *Reset and disconnect* to start over from the setup wizard.
 
 ### Keyboard shortcuts in Preferences
@@ -162,3 +162,22 @@ Home Assistant Desktop updates itself from GitHub Releases.
 - **During the update**, the app downloads the package, checks its signature, installs it and restarts. Your settings, servers, token and themes are kept.
 - **Without an update**, the row shows *Up to date* with your version. If the check fails (no network, GitHub unreachable), it says so and nothing else happens.
 - **Turn it off** with *Automatic updates* in *Preferences → Advanced*, then *Save changes*. Manual checks still work.
+
+## 14. Controller (gamepad) navigation
+
+A connected gamepad can drive the dashboard window, which is useful on handheld PCs and on a TV. It is on by default; switch it off in *Preferences → System → Controller navigation*.
+
+| Control | Action |
+| --- | --- |
+| D-pad or left stick | Move the highlight |
+| A | Select the highlighted item; hold A for more info on a card or row with an entity |
+| X | More info |
+| B | Close the open dialog, otherwise go back |
+| Y | Open Assist |
+| LB / RB | Previous / next view |
+| LT / RT | Page up / page down |
+| Right stick | Scroll |
+| Menu | Toggle the sidebar |
+| View | Toggle full screen |
+
+The highlight moves between visible, clickable items: cards, buttons, links, tabs and fields. Navigation only reacts while the dashboard window has the focus.

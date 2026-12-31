@@ -2,7 +2,7 @@
 
 .app-shell {
   display: grid;
-  grid-template-columns: 236px 1fr;
+  grid-template-columns: 220px 1fr;
   height: 100vh;
   min-height: 0;
   background: var(--bg);
@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 18px 12px 14px;
+  padding: 16px 10px 12px;
   background: var(--sidebar);
   border-inline-end: 1px solid var(--border);
 }
@@ -22,21 +22,21 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px 18px;
+  gap: 9px;
+  padding: 6px 8px 16px;
 }
 
 .sidebar-brand img {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
   flex: none;
 }
 
 .sidebar-brand .name {
-  font-size: 13px;
-  font-weight: 630;
-  letter-spacing: -0.01em;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   line-height: 1.25;
 }
 
@@ -54,26 +54,27 @@
 
 .nav-label {
   padding: 14px 10px 6px;
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.07em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-2);
   font-size: 13px;
-  font-weight: 540;
+  font-weight: 500;
   text-align: start;
   cursor: pointer;
   outline: none;
@@ -81,10 +82,10 @@
 }
 
 .nav-item svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
-  opacity: 0.8;
+  opacity: 0.75;
 }
 
 .nav-item:hover {
@@ -97,13 +98,25 @@
 }
 
 .nav-item[aria-current="page"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--surface-hover);
+  color: var(--text);
   font-weight: 600;
+}
+
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .nav-item[aria-current="page"] svg {
   opacity: 1;
+  color: var(--accent);
 }
 
 .nav-item .badge {
@@ -112,11 +125,11 @@
 
 .sidebar-foot {
   margin-top: auto;
-  padding: 12px 8px 2px;
+  padding: 10px 8px 2px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .side-status {
@@ -156,19 +169,19 @@
 }
 
 .main-inner {
-  max-width: 780px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 34px 36px 40px;
+  padding: 30px 36px 36px;
 }
 
 .page-head {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .page-head h1 {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 650;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
@@ -180,7 +193,7 @@
 }
 
 .section {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 .section:first-of-type {
@@ -192,9 +205,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
-  font-size: 11px;
-  font-weight: 650;
+  margin-bottom: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -206,20 +219,19 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
   overflow: hidden;
 }
 
 .card + .card {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 15px 18px;
+  gap: 20px;
+  padding: 14px 16px;
 }
 
 .row + .row {
@@ -289,9 +301,9 @@
 }
 
 .row-title {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 550;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.003em;
   color: var(--text);
   display: flex;
   align-items: center;
@@ -339,9 +351,10 @@
 }
 
 .card-foot {
-  padding: 11px 18px;
+  padding: 10px 16px;
   border-top: 1px solid var(--border);
   background: var(--surface-2);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   font-size: 12px;
   color: var(--text-2);
   display: flex;
@@ -355,18 +368,17 @@
 .status-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
+  gap: 14px;
+  padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
 }
 
 .status-orb {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
   flex: none;
@@ -411,9 +423,9 @@
 }
 
 .status-title {
-  font-size: 14px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
 .status-url {
@@ -564,8 +576,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  padding: 16px 18px;
+  padding: 14px 16px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -663,9 +674,9 @@
 
 .add-server {
   width: 100%;
-  height: 42px;
-  margin-top: 12px;
-  border-radius: var(--radius-lg);
+  height: 38px;
+  margin-top: 10px;
+  border-radius: var(--radius);
   border: 1px dashed var(--border-strong);
   background: transparent;
   color: var(--text-2);
@@ -769,7 +780,7 @@
   display: grid;
   grid-template-columns: 150px 1fr;
   gap: 8px 16px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   font-size: 12.5px;
 }
 
@@ -790,7 +801,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 18px 16px;
+  padding: 0 16px 14px;
 }
 
 .danger-title {
@@ -803,10 +814,10 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 12px 36px;
+  gap: 8px;
+  padding: 10px 36px;
   border-top: 1px solid var(--border);
-  background: var(--sidebar);
+  background: var(--surface);
 }
 
 .save-state {
@@ -836,7 +847,7 @@
 
 @media (max-width: 940px) {
   .app-shell {
-    grid-template-columns: 204px 1fr;
+    grid-template-columns: 196px 1fr;
   }
 
   .main-inner {

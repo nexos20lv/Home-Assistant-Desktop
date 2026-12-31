@@ -57,6 +57,7 @@ See [Multi-Server](Multi-Server). Each profile stores a name, a local URL, a rem
 | Launch at startup | `autoLaunch` | `false` | Start the app when you sign in |
 | Global shortcut | `globalShortcut` | `false` | Register `Ctrl+Alt+H` (`Cmd+Alt+H` on macOS) to show or hide the window from any application |
 | Media keys | — | always on | Play/pause, next and previous track are forwarded to the selected media player |
+| Controller navigation | `gamepadNavigation` | `true` | Drive the dashboard with a gamepad (D-pad or left stick to move, A to select, hold A for more info, B to go back, LB/RB for views). See [Power-User](Power-User#controller-navigation) for the full button map |
 | Startup scripts | `startupScripts` | *(empty)* | Shell commands, one per line, run when the app starts |
 | Safe mode | `startupScriptsSafeMode` | `true` | Filter risky commands and ask for confirmation before running |
 

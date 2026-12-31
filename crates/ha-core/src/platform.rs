@@ -229,16 +229,18 @@ pub fn media_in_use() -> (bool, bool) {
 }
 
 /// Do Not Disturb / Focus Assist active. Windows only.
+///
+/// Asks Windows for the current notification state (`SHQueryUserNotificationState`)
+/// instead of reading the master notifications switch: the registry value
+/// `NOC_GLOBAL_SETTING_TOASTS_ENABLED` is absent on current Windows 11, while
+/// Do Not Disturb there reports `QUNS_QUIET_TIME`. Full-screen apps and
+/// presentation mode are not treated as Do Not Disturb.
 #[cfg(windows)]
 pub fn dnd_active() -> bool {
-    use winreg::enums::HKEY_CURRENT_USER;
-    use winreg::RegKey;
-    let Ok(key) = RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey("Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings")
-    else {
-        return false;
-    };
-    matches!(key.get_value::<u32, _>("NOC_GLOBAL_SETTING_TOASTS_ENABLED"), Ok(0))
+    use windows_sys::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_QUIET_TIME};
+    let mut state: i32 = 0;
+    let hr = unsafe { SHQueryUserNotificationState(&mut state) };
+    hr >= 0 && state == QUNS_QUIET_TIME
 }
 
 #[cfg(not(windows))]

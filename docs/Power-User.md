@@ -45,6 +45,7 @@ The file is written by the app, in camelCase. Close the app before editing it by
 | `powerSaverMode` | `false` | Slow down sensor reports on battery |
 | `autoLaunch` | `false` | Launch at login |
 | `autoUpdate` | `true` | Check GitHub Releases at startup and ask before installing an update |
+| `gamepadNavigation` | `true` | Controller (gamepad) navigation in the dashboard window |
 | `globalShortcut` | `false` | Enable the global Ctrl+Alt+H shortcut (on when chosen in Preferences) |
 | `mediaPlayerEntity` | `media_player.all` | Entity that receives media key commands |
 | `theme` | `"system"` | `system`, `light` or `dark` (app windows) |
@@ -90,6 +91,25 @@ The tray tooltip reads `Home Assistant Desktop — Local`, `— Remote` or `— 
 - **Check for updates…** in the tray menu runs the same check and reports the result in a dialog.
 - Packages are downloaded from the GitHub release and verified against the public key in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`) before installation. Then the app installs the package and restarts; `settings.json`, the token and your themes are untouched.
 - The manifest is read from `https://github.com/nexos20lv/Home-Assistant-Desktop/releases/latest/download/latest.json`, so `github.com` (and its release download hosts) must be reachable. Only published releases are seen by the updater.
+
+### Controller navigation
+
+When `gamepadNavigation` is on (default), a controller can drive the dashboard window while it has the focus. The script (`ui/js/gamepad.js`) is embedded in the binary and injected into the dashboard page; it uses the browser Gamepad API and sends nothing over the network, and it does not use the Tauri IPC bridge.
+
+| Control | Action |
+| --- | --- |
+| D-pad or left stick | Move the highlight to the nearest clickable item in that direction |
+| A | Select the highlighted item; hold A for more info on the entity (cards, rows with an entity) |
+| X | More info on the highlighted entity |
+| B | Close the open dialog, otherwise go back in the dashboard history |
+| Y | Open Assist (when the dashboard exposes the Assist entry) |
+| LB / RB | Previous / next view tab |
+| LT / RT | Page up / page down |
+| Right stick | Scroll |
+| Menu | Toggle the sidebar |
+| View | Toggle full screen |
+
+The highlight only visits visible, enabled items inside the viewport and follows Home Assistant's own markup: cards, tiles, buttons, icon buttons, tabs, list items, links and form fields. Turn it off in **Preferences → System → Controller navigation**; no restart is needed, the running dashboard reacts at once.
 
 Only one instance runs: starting the app again focuses the existing window (a `--quit` command-line argument asks the running instance to quit). Links outside the configured Home Assistant servers always open in your default browser.
 

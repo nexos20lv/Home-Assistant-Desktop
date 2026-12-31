@@ -111,20 +111,19 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: var(--radius);
   border: 1px solid transparent;
   background: transparent;
-  font-size: 13.5px;
-  font-weight: 560;
-  letter-spacing: -0.005em;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.003em;
   white-space: nowrap;
   cursor: pointer;
   outline: none;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
-    box-shadow 0.15s ease, transform 0.05s ease, filter 0.15s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .btn:focus-visible {
@@ -137,23 +136,18 @@ a:hover {
 }
 
 .btn svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.07);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  background: var(--accent-hover);
 }
 
 .btn-secondary {
@@ -187,24 +181,24 @@ a:hover {
 }
 
 .btn-sm {
-  height: 30px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 9px;
   font-size: 12.5px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 
 .btn-sm svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .btn-icon {
-  width: 36px;
+  width: 34px;
   padding: 0;
 }
 
 .btn-icon.btn-sm {
-  width: 30px;
+  width: 28px;
 }
 
 .btn .spinner {
@@ -231,19 +225,19 @@ a:hover {
   border-radius: var(--radius);
   color: var(--text);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
 .input,
 .select {
-  height: 38px;
-  padding: 0 11px;
+  height: 36px;
+  padding: 0 10px;
 }
 
 .input-lg {
-  height: 44px;
-  padding: 0 13px;
-  font-size: 15px;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 14.5px;
 }
 
 .input::placeholder,
@@ -260,7 +254,7 @@ a:hover {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: var(--accent-2);
+  border-color: var(--accent);
   box-shadow: var(--focus);
 }
 
@@ -280,26 +274,26 @@ a:hover {
 .select {
   appearance: none;
   -webkit-appearance: none;
-  padding-inline-end: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a919e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  padding-inline-end: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c8c95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px;
+  background-position: right 9px center;
+  background-size: 13px;
   cursor: pointer;
 }
 
 [dir="rtl"] .select {
-  background-position: left 10px center;
+  background-position: left 9px center;
 }
 
 .select-sm {
-  height: 32px;
+  height: 30px;
   font-size: 12.5px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .textarea {
-  padding: 10px 11px;
+  padding: 9px 10px;
   resize: vertical;
   line-height: 1.55;
   min-height: 84px;
@@ -315,7 +309,7 @@ a:hover {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 550;
   color: var(--text);
   margin-bottom: 6px;
 }
@@ -336,14 +330,14 @@ a:hover {
 }
 
 .input-with-btn .input {
-  padding-inline-end: 42px;
+  padding-inline-end: 40px;
 }
 
 .input-with-btn .btn {
   position: absolute;
   inset-inline-end: 3px;
-  height: 32px;
-  width: 32px;
+  height: 30px;
+  width: 30px;
   color: var(--text-3);
 }
 
@@ -357,8 +351,8 @@ a:hover {
   position: relative;
   display: inline-flex;
   flex: none;
-  width: 40px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   cursor: pointer;
 }
 
@@ -378,20 +372,20 @@ a:hover {
   inset: 0;
   border-radius: 999px;
   background: var(--border-strong);
-  transition: background 0.18s ease;
+  transition: background 0.16s ease;
 }
 
 .switch .track::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-  transition: transform 0.18s cubic-bezier(0.3, 0.9, 0.4, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s cubic-bezier(0.3, 0.9, 0.4, 1);
 }
 
 .switch input:checked + .track {
@@ -416,7 +410,7 @@ a:hover {
 
 [dir="rtl"] .switch .track::after {
   left: auto;
-  right: 3px;
+  right: 2px;
 }
 
 [dir="rtl"] .switch input:checked + .track::after {
@@ -427,25 +421,25 @@ a:hover {
 
 .segmented {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .segmented button {
-  height: 28px;
-  padding: 0 12px;
+  height: 26px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-2);
   font-size: 12.5px;
-  font-weight: 560;
+  font-weight: 550;
   cursor: pointer;
   outline: none;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .segmented button:hover {
@@ -459,7 +453,7 @@ a:hover {
 .segmented button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ---------- Badges, pills, kbd ---------- */
@@ -467,49 +461,44 @@ a:hover {
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 620;
+  gap: 4px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .badge-neutral {
-  background: var(--surface-2);
+  background: var(--surface-hover);
   color: var(--text-2);
-  border: 1px solid var(--border);
 }
 
 .badge-success {
   background: var(--success-soft);
   color: var(--success);
-  border: 1px solid var(--success-border);
 }
 
 .badge-warn {
   background: var(--warn-soft);
   color: var(--warn);
-  border: 1px solid var(--warn-border);
 }
 
 .badge-danger {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid var(--danger-border);
 }
 
 .badge-accent {
   background: var(--accent-soft);
   color: var(--accent-text);
-  border: 1px solid var(--accent-border);
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
   background: currentColor;
@@ -518,24 +507,22 @@ a:hover {
 kbd {
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 5px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border-strong);
   background: var(--surface-2);
-  font: 600 11px var(--font);
+  font: 550 11px var(--font);
   color: var(--text-2);
-  box-shadow: 0 1px 0 var(--border-strong);
   white-space: nowrap;
 }
 
 code {
   font-family: var(--mono);
   font-size: 0.9em;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-hover);
   color: var(--text);
   user-select: text;
   -webkit-user-select: text;
@@ -563,7 +550,7 @@ code {
 
 .toast-root {
   position: fixed;
-  top: 18px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -577,23 +564,23 @@ code {
 .toast {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   max-width: 520px;
-  padding: 10px 14px;
-  border-radius: 11px;
+  padding: 9px 13px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lg);
-  font-size: 13px;
-  font-weight: 540;
+  box-shadow: var(--shadow-md);
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text);
-  animation: toast-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: toast-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
   pointer-events: auto;
 }
 
 .toast svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
@@ -612,17 +599,17 @@ code {
 .toast.leaving {
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
