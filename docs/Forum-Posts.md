@@ -144,7 +144,7 @@ Installers are attached to that release:
 | System | Requirements | File |
 | --- | --- | --- |
 | Windows 10 / 11 (x64) | Microsoft Edge WebView2 Runtime | `.exe` installer or `.msi` |
-| macOS 11 or later (Apple Silicon) | WKWebView (built in) | `.dmg` (arm64 for now) |
+| macOS 11 or later (Apple Silicon and Intel) | WKWebView (built in) | `.dmg` (`aarch64` or `x64`) |
 | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm` or `.AppImage` |
 
 The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper may warn on first start.

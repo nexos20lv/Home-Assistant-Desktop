@@ -44,6 +44,9 @@ jobs:
             args: ""
           - platform: macos-latest
             args: ""
+          # Intel (x64) macOS build: macos-latest is Apple Silicon (arm64).
+          - platform: macos-15-intel
+            args: ""
           - platform: ubuntu-22.04
             args: ""
 

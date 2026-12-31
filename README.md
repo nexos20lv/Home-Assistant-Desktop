@@ -75,7 +75,7 @@ Download the latest build for your system from the [Releases page](https://githu
 | System | Package | Requirements |
 |---|---|---|
 | Windows 10 / 11 | `.exe` installer (NSIS) or `.msi` | Microsoft Edge WebView2, already present on Windows 10 and 11 |
-| macOS 11+ (Apple Silicon) | `.dmg` | The build is arm64 for now (Intel Macs are not covered yet). Xcode Command Line Tools are **not** needed to run the app |
+| macOS 11+ (Apple Silicon and Intel) | `.dmg` | One `.dmg` per architecture: `aarch64` for Apple Silicon and `x64` for Intel Macs. Xcode Command Line Tools are **not** needed to run the app |
 | Linux | `.deb`, `.rpm` or AppImage | WebKitGTK 4.1 and `libayatana-appindicator3` (present on Ubuntu 22.04+ with a desktop) |
 
 The app is not yet signed with a paid certificate. On Windows, SmartScreen may ask you to confirm the first launch; on macOS, right-click the app and choose *Open* the first time.
