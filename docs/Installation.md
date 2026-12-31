@@ -5,7 +5,7 @@
 | Platform | Requirements |
 | --- | --- |
 | Windows 10 / 11 (x64) | WebView2 runtime (already installed on up-to-date Windows 10/11) |
-| macOS 10.15 (Catalina) or later | WKWebView (part of macOS) |
+| macOS 11 or later (Apple Silicon) | WKWebView (part of macOS). The release build is arm64 for now; Intel Macs are not covered yet |
 | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3 and libayatana-appindicator3 |
 
 On Debian or Ubuntu (22.04 or later), the Linux runtime libraries are:
