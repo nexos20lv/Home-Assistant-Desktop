@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Home Assistant Desktop
+GenericName=Home Assistant Client
+Comment=Native desktop client for Home Assistant
+Exec=home-assistant-desktop %U
+Icon=home-assistant-desktop
+Terminal=false
+Categories=Utility;Network;
+Keywords=home;assistant;smart;home;automation;dashboard;
+StartupWMClass=home-assistant-desktop

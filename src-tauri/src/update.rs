@@ -15,6 +15,25 @@ use tauri_plugin_updater::UpdaterExt;
 /// Delay before the silent startup check, so the dashboard opens first.
 const STARTUP_DELAY: std::time::Duration = std::time::Duration::from_secs(12);
 
+/// Message shown when the app runs from a Linux package (deb, rpm, pacman).
+pub const PACKAGE_MANAGED_MSG: &str =
+    "Updates for this installation are provided by your package manager (apt, dnf or pacman). Download the new package from the Releases page.";
+
+/// Whether the built-in updater can replace this installation itself.
+///
+/// On Linux only AppImage copies can update themselves; `.deb`, `.rpm` and
+/// Arch packages are replaced by the package manager.
+pub fn self_update_supported() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        std::env::var_os("APPIMAGE").is_some_and(|v| !v.is_empty())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        true
+    }
+}
+
 /// Last known result of an update check (also sent to the Preferences window).
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,6 +71,23 @@ fn store(app: &AppHandle, check: &UpdateCheck) {
 pub async fn check(app: &AppHandle, manual: bool) -> UpdateCheck {
     let state = app.state::<AppState>();
     let current = state.version.clone();
+    if !self_update_supported() {
+        if manual {
+            state
+                .logs
+                .info("Update check skipped: package-managed installation", None);
+        }
+        let result = UpdateCheck {
+            available: false,
+            version: None,
+            notes: None,
+            current_version: current.clone(),
+            last_checked: Some(now_ms()),
+            error: Some(PACKAGE_MANAGED_MSG.to_string()),
+        };
+        store(app, &result);
+        return result;
+    }
     let outcome = async {
         let updater = app.updater().map_err(|e| e.to_string())?;
         let found = updater.check().await.map_err(|e| e.to_string())?;
@@ -182,7 +218,7 @@ pub fn prompt_install(app: AppHandle, info: UpdateCheck) {
 
 /// Silent startup check, enabled by the "Automatic updates" setting.
 pub fn spawn_startup_check(app: &AppHandle) {
-    if !app.state::<AppState>().settings().auto_update {
+    if !self_update_supported() || !app.state::<AppState>().settings().auto_update {
         return;
     }
     let app = app.clone();
@@ -203,6 +239,15 @@ pub fn spawn_manual_check(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let result = check(&app, true).await;
+        if result.error.as_deref() == Some(PACKAGE_MANAGED_MSG) {
+            app.dialog()
+                .message(PACKAGE_MANAGED_MSG)
+                .title("Updates")
+                .kind(MessageDialogKind::Info)
+                .buttons(MessageDialogButtons::Ok)
+                .show(|_| {});
+            return;
+        }
         if result.available {
             prompt_install(app, result);
             return;
