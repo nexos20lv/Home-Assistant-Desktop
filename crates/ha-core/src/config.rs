@@ -83,6 +83,12 @@ pub struct Settings {
     pub power_saver_mode: bool,
     pub auto_launch: bool,
     pub auto_update: bool,
+    /// Desktop notifications: system toast + entry in the tray menu.
+    pub desktop_notifications: bool,
+    /// Notify when Home Assistant creates a persistent notification.
+    pub notify_persistent: bool,
+    /// Comma-separated entity ids whose state changes trigger a notification.
+    pub notify_entities: String,
     /// Controller (gamepad) navigation in the dashboard window.
     pub gamepad_navigation: bool,
     pub global_shortcut: bool,
@@ -117,6 +123,9 @@ impl Default for Settings {
             power_saver_mode: false,
             auto_launch: false,
             auto_update: true,
+            desktop_notifications: true,
+            notify_persistent: true,
+            notify_entities: String::new(),
             gamepad_navigation: true,
             global_shortcut: false,
             media_player_entity: DEFAULT_MEDIA_ENTITY.to_string(),
@@ -217,6 +226,9 @@ impl Settings {
         } else {
             "system".to_string()
         };
+        self.notify_entities = crate::notify::format_entity_list(&crate::notify::parse_entity_list(
+            &self.notify_entities,
+        ));
         self.media_player_entity = self.media_player_entity.trim().to_string();
         if self.media_player_entity.is_empty() {
             self.media_player_entity = DEFAULT_MEDIA_ENTITY.to_string();
@@ -431,6 +443,9 @@ mod tests {
         assert_eq!(s.media_player_entity, "media_player.all");
         assert!(s.startup_scripts_safe_mode);
         assert!(s.auto_update);
+        assert!(s.desktop_notifications);
+        assert!(s.notify_persistent);
+        assert!(s.notify_entities.is_empty());
         assert!(s.gamepad_navigation);
         assert!(!s.is_configured());
     }
@@ -445,9 +460,11 @@ mod tests {
             theme: "neon".into(),
             language: "xx".into(),
             install_id: String::new(),
+            notify_entities: " Binary_Sensor.Door , bad , binary_sensor.door ".into(),
             ..Settings::default()
         };
         s.normalize();
+        assert_eq!(s.notify_entities, "binary_sensor.door");
         assert_eq!(s.ha_url, "http://192.168.1.5:8123");
         assert_eq!(s.remote_url, "HTTPS://abc.ui.nabu.casa");
         assert_eq!(s.display_scale, MAX_DISPLAY_SCALE);
