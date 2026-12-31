@@ -282,8 +282,12 @@ mod tests {
             let (stream, _) = listener.accept().await.unwrap();
             let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
             ws.send(Message::Text(r#"{"type":"auth_required"}"#.into())).await.unwrap();
-            // auth, then the three commands sent by the session.
-            for _ in 0..4 {
+            // auth message, answered with auth_ok.
+            let Some(Ok(Message::Text(text))) = ws.next().await else { return };
+            server_received.lock().unwrap().push(serde_json::from_str(&text).unwrap());
+            ws.send(Message::Text(r#"{"type":"auth_ok"}"#.into())).await.unwrap();
+            // Then the three commands sent by the session after authentication.
+            for _ in 0..3 {
                 let Some(Ok(Message::Text(text))) = ws.next().await else { break };
                 server_received.lock().unwrap().push(serde_json::from_str(&text).unwrap());
             }

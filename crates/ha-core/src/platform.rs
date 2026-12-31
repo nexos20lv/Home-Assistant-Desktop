@@ -327,7 +327,16 @@ mod linux {
 
     /// First integer of a gdbus answer such as `(uint64 12345,)`.
     pub fn parse_dbus_number(raw: &str) -> Option<u64> {
-        let digits: String = raw
+        // Drop the D-Bus type names first: "(uint64 12345,)" must give 12345,
+        // not the "64" of "uint64".
+        let cleaned = raw
+            .replace("uint64", " ")
+            .replace("uint32", " ")
+            .replace("uint16", " ")
+            .replace("uint8", " ")
+            .replace("int64", " ")
+            .replace("int32", " ");
+        let digits: String = cleaned
             .chars()
             .skip_while(|c| !c.is_ascii_digit())
             .take_while(|c| c.is_ascii_digit())
