@@ -71,7 +71,7 @@ Prebuilt packages are attached to this release. The app is not code-signed yet, 
 | System | Requirements | File |
 | --- | --- | --- |
 | Windows 10 / 11 (x64) | Microsoft Edge WebView2 Runtime (already installed on up-to-date Windows) | `.exe` installer or `.msi` |
-| macOS 10.15 (Catalina) or later | WKWebView (part of macOS) | `.dmg` |
+| macOS 11 or later (Apple Silicon) | WKWebView (part of macOS) | `.dmg` (arm64; Intel Macs are not covered by this release) |
 | Linux (x64) | WebKitGTK 4.1, GTK 3, libsoup 3, libayatana-appindicator3 | `.deb`, `.rpm` or `.AppImage` |
 
 ### Windows
@@ -81,6 +81,8 @@ Prebuilt packages are attached to this release. The app is not code-signed yet, 
 3. Start **Home Assistant Desktop** from the Start menu.
 
 ### macOS
+
+This release provides an Apple Silicon (arm64) build. Intel Macs are not covered yet: ask in an issue if you need an x86_64 build.
 
 1. Open the `.dmg` and drag **Home Assistant Desktop** to **Applications**.
 2. The first time, open it with right-click → **Open** if Gatekeeper blocks the unsigned build.
